@@ -1,0 +1,452 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: default deny all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---------- Core Primitives ----------
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidOptionalString(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    function isValidEmail(email) {
+      return email is string && email.size() >= 5 && email.size() <= 160 && email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$');
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerified()
+        && 'email' in request.auth.token
+        && request.auth.token.email == 'lassi300dryfruit@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin()
+        || (isVerified() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    }
+
+    function isEditorOrSuperAdmin() {
+      return isBootstrappedAdmin()
+        || (
+          isVerified()
+          && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+          && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role in ['super_admin', 'editor']
+        );
+    }
+
+    function isSuperAdmin() {
+      return isBootstrappedAdmin()
+        || (
+          isVerified()
+          && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+          && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role == 'super_admin'
+        );
+    }
+
+    // ---------- Validation Blueprints ----------
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['email', 'displayName', 'role', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['email', 'displayName', 'role', 'createdAt', 'updatedAt'])
+        && isValidEmail(data.email)
+        && isValidString(data.displayName, 1, 120)
+        && data.role in ['super_admin', 'editor', 'viewer']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSiteContent(data) {
+      return data.keys().hasAll(['title', 'status', 'updatedBy', 'updatedAt'])
+        && data.keys().hasOnly([
+          'title', 'subtitle', 'body', 'ctaPrimaryLabel', 'ctaSecondaryLabel',
+          'liveAppUrl', 'contactEmail', 'contactPhone', 'whatsappNumber', 'address',
+          'metaTitle', 'metaDescription', 'ogTitle', 'ogDescription', 'keywords',
+          'status', 'updatedBy', 'updatedAt'
+        ])
+        && isValidString(data.title, 1, 200)
+        && isValidOptionalString(data, 'subtitle', 600)
+        && isValidOptionalString(data, 'body', 4000)
+        && isValidOptionalString(data, 'ctaPrimaryLabel', 80)
+        && isValidOptionalString(data, 'ctaSecondaryLabel', 80)
+        && isValidOptionalString(data, 'liveAppUrl', 300)
+        && isValidOptionalString(data, 'contactEmail', 160)
+        && isValidOptionalString(data, 'contactPhone', 40)
+        && isValidOptionalString(data, 'whatsappNumber', 40)
+        && isValidOptionalString(data, 'address', 300)
+        && isValidOptionalString(data, 'metaTitle', 120)
+        && isValidOptionalString(data, 'metaDescription', 300)
+        && isValidOptionalString(data, 'ogTitle', 120)
+        && isValidOptionalString(data, 'ogDescription', 300)
+        && isValidOptionalString(data, 'keywords', 500)
+        && data.status in ['draft', 'published']
+        && isValidString(data.updatedBy, 1, 128)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidModuleOverride(data) {
+      return data.keys().hasAll(['name', 'category', 'availability', 'visible', 'sortOrder', 'updatedBy', 'updatedAt'])
+        && data.keys().hasOnly([
+          'name', 'category', 'availability', 'visible', 'shortDescription',
+          'screenshotUrl', 'workflowSummary', 'sortOrder', 'updatedBy', 'updatedAt'
+        ])
+        && isValidString(data.name, 1, 120)
+        && isValidString(data.category, 1, 60)
+        && data.availability in ['available_prototype', 'planned_roadmap']
+        && data.visible is bool
+        && isValidOptionalString(data, 'shortDescription', 400)
+        && isValidOptionalString(data, 'screenshotUrl', 500)
+        && isValidOptionalString(data, 'workflowSummary', 800)
+        && data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 999
+        && isValidString(data.updatedBy, 1, 128)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCaseStudy(data) {
+      return data.keys().hasAll(['hospitalName', 'beforeWorkflow', 'implementedWorkflows', 'status', 'updatedBy', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'hospitalName', 'location', 'beforeWorkflow', 'implementedWorkflows',
+          'measuredChanges', 'patientExperience', 'staffExperience', 'managementInsights',
+          'verificationNote', 'status', 'updatedBy', 'createdAt', 'updatedAt'
+        ])
+        && isValidString(data.hospitalName, 2, 160)
+        && isValidOptionalString(data, 'location', 120)
+        && isValidString(data.beforeWorkflow, 10, 2000)
+        && isValidString(data.implementedWorkflows, 10, 2000)
+        && isValidOptionalString(data, 'measuredChanges', 2000)
+        && isValidOptionalString(data, 'patientExperience', 1500)
+        && isValidOptionalString(data, 'staffExperience', 1500)
+        && isValidOptionalString(data, 'managementInsights', 1500)
+        && isValidOptionalString(data, 'verificationNote', 300)
+        && data.status in ['draft', 'published']
+        && isValidString(data.updatedBy, 1, 128)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidBlogArticle(data) {
+      return data.keys().hasAll(['title', 'slug', 'excerpt', 'content', 'status', 'updatedBy', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'title', 'slug', 'category', 'excerpt', 'content', 'authorName',
+          'coverImageUrl', 'status', 'updatedBy', 'createdAt', 'updatedAt'
+        ])
+        && isValidString(data.title, 3, 180)
+        && isValidString(data.slug, 3, 140) && data.slug.matches('^[a-z0-9\\-]+$')
+        && isValidOptionalString(data, 'category', 60)
+        && isValidString(data.excerpt, 1, 500)
+        && isValidString(data.content, 1, 12000)
+        && isValidOptionalString(data, 'authorName', 120)
+        && isValidOptionalString(data, 'coverImageUrl', 500)
+        && data.status in ['draft', 'published']
+        && isValidString(data.updatedBy, 1, 128)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidFaqItem(data) {
+      return data.keys().hasAll(['question', 'answer', 'category', 'sortOrder', 'status', 'updatedBy', 'updatedAt'])
+        && data.keys().hasOnly(['question', 'answer', 'category', 'sortOrder', 'status', 'updatedBy', 'updatedAt'])
+        && isValidString(data.question, 5, 300)
+        && isValidString(data.answer, 5, 2000)
+        && isValidString(data.category, 1, 60)
+        && data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 999
+        && data.status in ['draft', 'published']
+        && isValidString(data.updatedBy, 1, 128)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTestimonial(data) {
+      return data.keys().hasAll(['fullName', 'role', 'organization', 'outcomeStatement', 'status', 'updatedBy', 'updatedAt'])
+        && data.keys().hasOnly([
+          'fullName', 'role', 'organization', 'beforeStatement', 'changeStatement',
+          'outcomeStatement', 'status', 'updatedBy', 'updatedAt'
+        ])
+        && isValidString(data.fullName, 2, 120)
+        && isValidString(data.role, 2, 120)
+        && isValidString(data.organization, 2, 160)
+        && isValidOptionalString(data, 'beforeStatement', 800)
+        && isValidOptionalString(data, 'changeStatement', 800)
+        && isValidString(data.outcomeStatement, 5, 800)
+        && data.status in ['draft', 'published']
+        && isValidString(data.updatedBy, 1, 128)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidMediaAsset(data) {
+      return data.keys().hasAll(['label', 'url', 'category', 'altText', 'uploadedBy', 'createdAt'])
+        && data.keys().hasOnly(['label', 'url', 'category', 'altText', 'uploadedBy', 'createdAt'])
+        && isValidString(data.label, 2, 120)
+        && isValidString(data.url, 5, 500) && (data.url.matches('^https://.*$') || data.url.matches('^/src/assets/.*$'))
+        && isValidString(data.category, 1, 60)
+        && isValidString(data.altText, 1, 240)
+        && isValidString(data.uploadedBy, 1, 128)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidModulesList(listVal) {
+      return listVal is list
+        && listVal.size() <= 30
+        && (listVal.size() == 0 || listVal[0] is string);
+    }
+
+    function isValidDemoRequest(data) {
+      return data.keys().hasAll([
+          'hospitalName', 'contactPerson', 'designation', 'phone', 'email',
+          'city', 'hospitalType', 'inquiryType', 'consentAccepted', 'status', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'hospitalName', 'contactPerson', 'designation', 'phone', 'email',
+          'city', 'hospitalType', 'bedsCount', 'doctorsCount', 'interestedModules',
+          'message', 'inquiryType', 'consentAccepted', 'status', 'createdAt'
+        ])
+        && isValidString(data.hospitalName, 2, 160)
+        && isValidString(data.contactPerson, 2, 120)
+        && isValidString(data.designation, 2, 120)
+        && isValidString(data.phone, 6, 32)
+        && isValidEmail(data.email)
+        && isValidString(data.city, 2, 100)
+        && data.hospitalType in [
+          'Single Clinic', 'Multi-Specialty Hospital', 'Nursing Home',
+          'Diagnostic Center', 'Hospital Chain / Group', 'Super-Specialty Hospital', 'Other'
+        ]
+        && isValidOptionalString(data, 'bedsCount', 40)
+        && isValidOptionalString(data, 'doctorsCount', 40)
+        && (!('interestedModules' in data) || isValidModulesList(data.interestedModules))
+        && isValidOptionalString(data, 'message', 2000)
+        && data.inquiryType in ['demo', 'pricing', 'partnership', 'sales', 'investor', 'technology']
+        && data.consentAccepted is bool
+        && data.status in ['new', 'contacted', 'scheduled', 'closed']
+        && data.createdAt is timestamp;
+    }
+
+    function isValidAuditLog(data) {
+      return data.keys().hasAll(['actorUid', 'actorEmail', 'action', 'resourceType', 'resourceId', 'summary', 'createdAt'])
+        && data.keys().hasOnly(['actorUid', 'actorEmail', 'action', 'resourceType', 'resourceId', 'summary', 'createdAt'])
+        && isValidString(data.actorUid, 1, 128)
+        && isValidEmail(data.actorEmail)
+        && isValidString(data.action, 2, 60)
+        && isValidString(data.resourceType, 2, 60)
+        && isValidString(data.resourceId, 1, 128)
+        && isValidString(data.summary, 2, 500)
+        && data.createdAt is timestamp;
+    }
+
+    // ---------- Collection Rules ----------
+
+    match /admins/{uid} {
+      allow get: if isValidId(uid) && isVerified() && (request.auth.uid == uid || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(uid)
+        && isSuperAdmin()
+        && isValidAdminUser(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(uid)
+        && isValidAdminUser(incoming())
+        && isSuperAdmin()
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'role', 'updatedAt']);
+      allow delete: if isValidId(uid) && isSuperAdmin() && uid != request.auth.uid;
+    }
+
+    match /site_content/{docId} {
+      allow get: if isValidId(docId) && (existing().status == 'published' || isAdmin());
+      allow list: if resource.data.status == 'published' || isAdmin();
+      allow create: if isValidId(docId)
+        && isEditorOrSuperAdmin()
+        && isValidSiteContent(incoming())
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(docId)
+        && isValidSiteContent(incoming())
+        && isEditorOrSuperAdmin()
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'subtitle', 'body', 'ctaPrimaryLabel', 'ctaSecondaryLabel',
+          'liveAppUrl', 'contactEmail', 'contactPhone', 'whatsappNumber', 'address',
+          'metaTitle', 'metaDescription', 'ogTitle', 'ogDescription', 'keywords',
+          'status', 'updatedBy', 'updatedAt'
+        ]);
+      allow delete: if isValidId(docId) && isSuperAdmin();
+    }
+
+    match /modules/{moduleId} {
+      allow get: if isValidId(moduleId);
+      allow list: if resource.data.visible == true || isAdmin();
+      allow create: if isValidId(moduleId)
+        && isEditorOrSuperAdmin()
+        && isValidModuleOverride(incoming())
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(moduleId)
+        && isValidModuleOverride(incoming())
+        && isEditorOrSuperAdmin()
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'category', 'availability', 'visible', 'shortDescription',
+          'screenshotUrl', 'workflowSummary', 'sortOrder', 'updatedBy', 'updatedAt'
+        ]);
+      allow delete: if isValidId(moduleId) && isSuperAdmin();
+    }
+
+    match /case_studies/{studyId} {
+      allow get: if isValidId(studyId) && (existing().status == 'published' || isAdmin());
+      allow list: if resource.data.status == 'published' || isAdmin();
+      allow create: if isValidId(studyId)
+        && isEditorOrSuperAdmin()
+        && isValidCaseStudy(incoming())
+        && incoming().updatedBy == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(studyId)
+        && isValidCaseStudy(incoming())
+        && isEditorOrSuperAdmin()
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'hospitalName', 'location', 'beforeWorkflow', 'implementedWorkflows',
+          'measuredChanges', 'patientExperience', 'staffExperience', 'managementInsights',
+          'verificationNote', 'status', 'updatedBy', 'updatedAt'
+        ]);
+      allow delete: if isValidId(studyId) && isSuperAdmin();
+    }
+
+    match /blog_articles/{articleId} {
+      allow get: if isValidId(articleId) && (existing().status == 'published' || isAdmin());
+      allow list: if resource.data.status == 'published' || isAdmin();
+      allow create: if isValidId(articleId)
+        && isEditorOrSuperAdmin()
+        && isValidBlogArticle(incoming())
+        && incoming().updatedBy == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(articleId)
+        && isValidBlogArticle(incoming())
+        && isEditorOrSuperAdmin()
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'slug', 'category', 'excerpt', 'content', 'authorName',
+          'coverImageUrl', 'status', 'updatedBy', 'updatedAt'
+        ]);
+      allow delete: if isValidId(articleId) && isSuperAdmin();
+    }
+
+    match /faqs/{faqId} {
+      allow get: if isValidId(faqId) && (existing().status == 'published' || isAdmin());
+      allow list: if resource.data.status == 'published' || isAdmin();
+      allow create: if isValidId(faqId)
+        && isEditorOrSuperAdmin()
+        && isValidFaqItem(incoming())
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(faqId)
+        && isValidFaqItem(incoming())
+        && isEditorOrSuperAdmin()
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'question', 'answer', 'category', 'sortOrder', 'status', 'updatedBy', 'updatedAt'
+        ]);
+      allow delete: if isValidId(faqId) && isSuperAdmin();
+    }
+
+    match /testimonials/{testimonialId} {
+      allow get: if isValidId(testimonialId) && (existing().status == 'published' || isAdmin());
+      allow list: if resource.data.status == 'published' || isAdmin();
+      allow create: if isValidId(testimonialId)
+        && isEditorOrSuperAdmin()
+        && isValidTestimonial(incoming())
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(testimonialId)
+        && isValidTestimonial(incoming())
+        && isEditorOrSuperAdmin()
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'fullName', 'role', 'organization', 'beforeStatement', 'changeStatement',
+          'outcomeStatement', 'status', 'updatedBy', 'updatedAt'
+        ]);
+      allow delete: if isValidId(testimonialId) && isSuperAdmin();
+    }
+
+    match /media_assets/{assetId} {
+      allow get: if isValidId(assetId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(assetId)
+        && isEditorOrSuperAdmin()
+        && isValidMediaAsset(incoming())
+        && incoming().uploadedBy == request.auth.uid
+        && incoming().createdAt == request.time;
+      allow update: if isValidId(assetId)
+        && isValidMediaAsset(incoming())
+        && isEditorOrSuperAdmin()
+        && incoming().uploadedBy == existing().uploadedBy
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['label', 'url', 'category', 'altText']);
+      allow delete: if isValidId(assetId) && isSuperAdmin();
+    }
+
+    // Lead capture: public CREATE with strict validation, ADMIN-ONLY read/update/delete (PII isolated)
+    match /demo_requests/{requestId} {
+      allow get: if isValidId(requestId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(requestId)
+        && isValidDemoRequest(incoming())
+        && incoming().consentAccepted == true
+        && incoming().status == 'new'
+        && incoming().createdAt == request.time;
+      allow update: if isValidId(requestId)
+        && isValidDemoRequest(incoming())
+        && isAdmin()
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status']);
+      allow delete: if isValidId(requestId) && isSuperAdmin();
+    }
+
+    // Audit trail: immutable append-only log for verified admins
+    match /audit_logs/{logId} {
+      allow get: if isValidId(logId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(logId)
+        && isAdmin()
+        && isValidAuditLog(incoming())
+        && incoming().actorUid == request.auth.uid
+        && incoming().actorEmail == request.auth.token.email
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if false;
+    }
+  }
+}

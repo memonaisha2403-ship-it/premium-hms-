@@ -1,0 +1,227 @@
+{
+  "entities": {
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized CMS administrator role record.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "maxLength": 160, "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "role": { "type": "string", "enum": ["super_admin", "editor", "viewer"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "displayName", "role", "createdAt", "updatedAt"]
+    },
+    "SiteContent": {
+      "title": "SiteContent",
+      "description": "Editable marketing content section managed through the Admin CMS.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "subtitle": { "type": "string", "maxLength": 600 },
+        "body": { "type": "string", "maxLength": 4000 },
+        "ctaPrimaryLabel": { "type": "string", "maxLength": 80 },
+        "ctaSecondaryLabel": { "type": "string", "maxLength": 80 },
+        "liveAppUrl": { "type": "string", "maxLength": 300, "pattern": "^https://.*$" },
+        "contactEmail": { "type": "string", "maxLength": 160 },
+        "contactPhone": { "type": "string", "maxLength": 40 },
+        "whatsappNumber": { "type": "string", "maxLength": 40 },
+        "address": { "type": "string", "maxLength": 300 },
+        "metaTitle": { "type": "string", "maxLength": 120 },
+        "metaDescription": { "type": "string", "maxLength": 300 },
+        "ogTitle": { "type": "string", "maxLength": 120 },
+        "ogDescription": { "type": "string", "maxLength": 300 },
+        "keywords": { "type": "string", "maxLength": 500 },
+        "status": { "type": "string", "enum": ["draft", "published"] },
+        "updatedBy": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "status", "updatedBy", "updatedAt"]
+    },
+    "ModuleOverride": {
+      "title": "ModuleOverride",
+      "description": "CMS override record for an individual TAQVION HMS module.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "category": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "availability": { "type": "string", "enum": ["available_prototype", "planned_roadmap"] },
+        "visible": { "type": "boolean" },
+        "shortDescription": { "type": "string", "maxLength": 400 },
+        "screenshotUrl": { "type": "string", "maxLength": 500 },
+        "workflowSummary": { "type": "string", "maxLength": 800 },
+        "sortOrder": { "type": "number" },
+        "updatedBy": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "category", "availability", "visible", "sortOrder", "updatedBy", "updatedAt"]
+    },
+    "CaseStudy": {
+      "title": "CaseStudy",
+      "description": "Verified hospital implementation case study published through CMS.",
+      "type": "object",
+      "properties": {
+        "hospitalName": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "location": { "type": "string", "maxLength": 120 },
+        "beforeWorkflow": { "type": "string", "minLength": 10, "maxLength": 2000 },
+        "implementedWorkflows": { "type": "string", "minLength": 10, "maxLength": 2000 },
+        "measuredChanges": { "type": "string", "maxLength": 2000 },
+        "patientExperience": { "type": "string", "maxLength": 1500 },
+        "staffExperience": { "type": "string", "maxLength": 1500 },
+        "managementInsights": { "type": "string", "maxLength": 1500 },
+        "verificationNote": { "type": "string", "maxLength": 300 },
+        "status": { "type": "string", "enum": ["draft", "published"] },
+        "updatedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["hospitalName", "beforeWorkflow", "implementedWorkflows", "status", "updatedBy", "createdAt", "updatedAt"]
+    },
+    "BlogArticle": {
+      "title": "BlogArticle",
+      "description": "Healthcare technology article managed in the CMS.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 3, "maxLength": 180 },
+        "slug": { "type": "string", "minLength": 3, "maxLength": 140, "pattern": "^[a-z0-9-]+$" },
+        "category": { "type": "string", "maxLength": 60 },
+        "excerpt": { "type": "string", "maxLength": 500 },
+        "content": { "type": "string", "maxLength": 12000 },
+        "authorName": { "type": "string", "maxLength": 120 },
+        "coverImageUrl": { "type": "string", "maxLength": 500 },
+        "status": { "type": "string", "enum": ["draft", "published"] },
+        "updatedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "slug", "excerpt", "content", "status", "updatedBy", "createdAt", "updatedAt"]
+    },
+    "FaqItem": {
+      "title": "FaqItem",
+      "description": "Frequently asked question entry editable in CMS.",
+      "type": "object",
+      "properties": {
+        "question": { "type": "string", "minLength": 5, "maxLength": 300 },
+        "answer": { "type": "string", "minLength": 5, "maxLength": 2000 },
+        "category": { "type": "string", "maxLength": 60 },
+        "sortOrder": { "type": "number" },
+        "status": { "type": "string", "enum": ["draft", "published"] },
+        "updatedBy": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["question", "answer", "category", "sortOrder", "status", "updatedBy", "updatedAt"]
+    },
+    "Testimonial": {
+      "title": "Testimonial",
+      "description": "Verified attributable customer testimonial.",
+      "type": "object",
+      "properties": {
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "role": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "organization": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "beforeStatement": { "type": "string", "maxLength": 800 },
+        "changeStatement": { "type": "string", "maxLength": 800 },
+        "outcomeStatement": { "type": "string", "maxLength": 800 },
+        "status": { "type": "string", "enum": ["draft", "published"] },
+        "updatedBy": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["fullName", "role", "organization", "outcomeStatement", "status", "updatedBy", "updatedAt"]
+    },
+    "MediaAsset": {
+      "title": "MediaAsset",
+      "description": "Reference entry for product screenshots and images.",
+      "type": "object",
+      "properties": {
+        "label": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "url": { "type": "string", "minLength": 5, "maxLength": 500 },
+        "category": { "type": "string", "maxLength": 60 },
+        "altText": { "type": "string", "maxLength": 240 },
+        "uploadedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["label", "url", "category", "altText", "uploadedBy", "createdAt"]
+    },
+    "DemoRequest": {
+      "title": "DemoRequest",
+      "description": "Hospital demonstration lead submission containing contact PII.",
+      "type": "object",
+      "properties": {
+        "hospitalName": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "contactPerson": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "designation": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "phone": { "type": "string", "minLength": 6, "maxLength": 32 },
+        "email": { "type": "string", "minLength": 5, "maxLength": 160, "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$" },
+        "city": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "hospitalType": { "type": "string", "enum": ["Single Clinic", "Multi-Specialty Hospital", "Nursing Home", "Diagnostic Center", "Hospital Chain / Group", "Super-Specialty Hospital", "Other"] },
+        "bedsCount": { "type": "string", "maxLength": 40 },
+        "doctorsCount": { "type": "string", "maxLength": 40 },
+        "interestedModules": { "type": "array" },
+        "message": { "type": "string", "maxLength": 2000 },
+        "inquiryType": { "type": "string", "enum": ["demo", "pricing", "partnership", "sales", "investor", "technology"] },
+        "consentAccepted": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["new", "contacted", "scheduled", "closed"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["hospitalName", "contactPerson", "designation", "phone", "email", "city", "hospitalType", "inquiryType", "consentAccepted", "status", "createdAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable log of administrative CMS mutations.",
+      "type": "object",
+      "properties": {
+        "actorUid": { "type": "string", "maxLength": 128 },
+        "actorEmail": { "type": "string", "maxLength": 160 },
+        "action": { "type": "string", "maxLength": 60 },
+        "resourceType": { "type": "string", "maxLength": 60 },
+        "resourceId": { "type": "string", "maxLength": 128 },
+        "summary": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorUid", "actorEmail", "action", "resourceType", "resourceId", "summary", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Authorized admin role registry."
+    },
+    "/site_content/{docId}": {
+      "schema": { "$ref": "#/entities/SiteContent" },
+      "description": "Editable global site copy, contact details, SEO metadata, and pricing narrative."
+    },
+    "/modules/{moduleId}": {
+      "schema": { "$ref": "#/entities/ModuleOverride" },
+      "description": "Module visibility, descriptions, and screenshot overrides."
+    },
+    "/case_studies/{studyId}": {
+      "schema": { "$ref": "#/entities/CaseStudy" },
+      "description": "Verified hospital case studies."
+    },
+    "/blog_articles/{articleId}": {
+      "schema": { "$ref": "#/entities/BlogArticle" },
+      "description": "Blog articles and thought leadership."
+    },
+    "/faqs/{faqId}": {
+      "schema": { "$ref": "#/entities/FaqItem" },
+      "description": "FAQs managed by CMS administrators."
+    },
+    "/testimonials/{testimonialId}": {
+      "schema": { "$ref": "#/entities/Testimonial" },
+      "description": "Verified customer testimonials."
+    },
+    "/media_assets/{assetId}": {
+      "schema": { "$ref": "#/entities/MediaAsset" },
+      "description": "Media library URL references for screenshots and visuals."
+    },
+    "/demo_requests/{requestId}": {
+      "schema": { "$ref": "#/entities/DemoRequest" },
+      "description": "Public lead capture submissions restricted to admin read/update/delete."
+    },
+    "/audit_logs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Immutable admin audit logs."
+    }
+  }
+}

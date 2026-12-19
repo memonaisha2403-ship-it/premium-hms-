@@ -1,0 +1,101 @@
+@import "tailwindcss";
+
+@theme {
+  --color-navy: #020B2D;
+  --color-navy-900: #05113D;
+  --color-navy-800: #0A1B52;
+  --color-navy-700: #152B6E;
+  --color-cyan-brand: #12D9FF;
+  --color-cyan-pale: #E8FCFF;
+  --color-cyan-ink: #007799;
+  --color-surface-light: #F5F7FA;
+
+  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    color: #020B2D;
+    background-color: #FFFFFF;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  :focus-visible {
+    outline: 2px solid #0088B0;
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Custom hairline architectural grid for subtle deep-navy depth */
+.navy-grid-pattern {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+
+.light-grid-pattern {
+  background-image:
+    linear-gradient(to right, rgba(2, 11, 45, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(2, 11, 45, 0.035) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+/* Accessible custom range slider for Growth Simulator */
+input[type="range"].taqvion-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  border-radius: 9999px;
+  background: #DCE3EE;
+  outline: none;
+}
+
+input[type="range"].taqvion-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: #020B2D;
+  border: 2px solid #12D9FF;
+  cursor: pointer;
+  transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+input[type="range"].taqvion-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+}
+
+input[type="range"].taqvion-slider::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: #020B2D;
+  border: 2px solid #12D9FF;
+  cursor: pointer;
+}
