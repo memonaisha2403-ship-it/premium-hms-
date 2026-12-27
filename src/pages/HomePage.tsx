@@ -8,6 +8,7 @@ import {
   Smartphone,
   Sparkles,
   Layers,
+  Play,
 } from 'lucide-react';
 import { LIVE_HMS_URL, MEDIA_ASSETS } from '../data/hmsData';
 import { useCms } from '../lib/cmsContext';
@@ -17,6 +18,7 @@ import { BeforeAfterSlider } from '../components/BeforeAfterSlider';
 import { GrowthSimulator } from '../components/GrowthSimulator';
 import { InteractivePreview } from '../components/InteractivePreview';
 import { WorkflowExplorer } from '../components/WorkflowExplorer';
+import { PitchVideoSection } from '../components/PitchVideoSection';
 
 interface HomePageProps {
   onNavigate: (route: RouteKey) => void;
@@ -79,7 +81,19 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
                 </button>
               </div>
 
-              <div className="pt-1">
+              <div className="pt-1 flex flex-wrap items-center gap-5">
+                <button
+                  type="button"
+                  onClick={() =>
+                    document
+                      .getElementById('pitch-video')
+                      ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                  }
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#12D9FF]/12 border border-[#12D9FF]/45 text-sm font-semibold text-[#12D9FF] hover:bg-[#12D9FF] hover:text-[#020B2D] transition-colors cursor-pointer"
+                >
+                  <Play className="w-3.5 h-3.5 fill-current" />
+                  Watch Pitch Video · 1:53
+                </button>
                 <button
                   type="button"
                   onClick={() => onNavigate('modules')}
@@ -105,20 +119,33 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
                   className="w-full aspect-[16/10] object-cover"
                   fallbackTitle="TAQVION HMS Ecosystem"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#020B2D]/85 via-transparent to-transparent pointer-events-none" />
-                <div className="absolute bottom-4 left-5 right-5 flex items-end justify-between gap-4 pointer-events-none">
-                  <div>
-                    <p className="text-xs font-medium text-[#12D9FF]">
-                      One Intelligent Platform
-                    </p>
-                    <p className="mt-0.5 text-sm font-medium text-white">
-                      Every Hospital Department. Connected.
-                    </p>
+                <div className="absolute inset-0 bg-gradient-to-t from-[#020B2D]/90 via-[#020B2D]/15 to-transparent pointer-events-none" />
+                <button
+                  type="button"
+                  onClick={() =>
+                    document
+                      .getElementById('pitch-video')
+                      ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                  }
+                  className="group absolute bottom-4 left-5 right-5 flex items-center justify-between gap-4 text-left cursor-pointer"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span className="w-10 h-10 rounded-full bg-[#12D9FF] text-[#020B2D] flex items-center justify-center shrink-0 shadow-[0_0_24px_rgba(18,217,255,0.55)] group-hover:scale-105 transition-transform">
+                      <Play className="w-4 h-4 ml-0.5 fill-current" />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-xs font-semibold text-[#12D9FF]">
+                        Watch Official Pitch Film
+                      </p>
+                      <p className="mt-0.5 text-sm font-medium text-white truncate">
+                        Every Hospital Department. Connected.
+                      </p>
+                    </div>
                   </div>
-                  <span className="text-xs font-mono tabular-nums text-slate-300 shrink-0">
-                    30 Modules
+                  <span className="text-xs font-mono tabular-nums text-white bg-[#020B2D]/70 border border-white/20 px-2.5 py-1 rounded-md shrink-0">
+                    1:53
                   </span>
-                </div>
+                </button>
               </div>
 
               {/* Grounded live product preview panel */}
@@ -152,7 +179,14 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
         </div>
       </section>
 
-      {/* 2. Before vs After Interactive Hospital Transformation */}
+      {/* 2. Official TAQVION HMS Pitch Video Spotlight */}
+      <PitchVideoSection
+        variant="dark"
+        featured
+        onBookDemo={() => onNavigate('demo')}
+      />
+
+      {/* 3. Before vs After Interactive Hospital Transformation */}
       <BeforeAfterSlider />
 
       {/* 3. Hospital Growth & Business Value + Simulator */}

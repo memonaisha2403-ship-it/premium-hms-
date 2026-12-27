@@ -2,6 +2,7 @@ import React from 'react';
 import { MEDIA_ASSETS } from '../data/hmsData';
 import { useCms } from '../lib/cmsContext';
 import { SafeImage } from '../components/SafeImage';
+import { PitchVideoSection } from '../components/PitchVideoSection';
 import { RouteKey } from '../components/Header';
 
 interface AboutPageProps {
@@ -39,6 +40,17 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
           </div>
         </div>
       </section>
+
+      {/* Vision Film */}
+      <PitchVideoSection
+        id="about-pitch-video"
+        variant="light"
+        compact
+        eyebrow="Vision Overview"
+        heading="Why we are building TAQVION HMS"
+        description="From disconnected hospital registers to a unified digital platform built around clinical, diagnostic, and operational clarity."
+        onBookDemo={() => onNavigate('contact')}
+      />
 
       {/* Leadership */}
       <section className="py-20 max-w-7xl mx-auto px-6">

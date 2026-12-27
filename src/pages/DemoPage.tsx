@@ -10,6 +10,7 @@ import {
 import { db, handleFirestoreError, OperationType } from '../lib/firebase';
 import { EMAIL_REGEX, LIMITS, truncate } from '../lib/validation';
 import { InteractivePreview } from '../components/InteractivePreview';
+import { PitchVideoSection } from '../components/PitchVideoSection';
 
 const DEMO_TABS: { id: HmsModule['previewKind']; label: string }[] = [
   { id: 'dashboard', label: 'Dashboard' },
@@ -114,8 +115,23 @@ export const DemoPage: React.FC = () => {
         </div>
       </section>
 
+      {/* Narrated Pitch Video Walkthrough */}
+      <PitchVideoSection
+        id="demo-pitch-video"
+        variant="dark"
+        featured
+        eyebrow="Featured Walkthrough"
+        heading="Watch the TAQVION HMS overview before exploring live previews."
+        description="A concise Hindi-narrated pitch with on-screen English labels covering hospital challenges, connected modules, and our future AI-assisted vision."
+        onBookDemo={() =>
+          document
+            .getElementById('hospitalName')
+            ?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+        }
+      />
+
       {/* Interactive Workspace Previews */}
-      <section className="py-16 bg-[#F5F7FA] border-b border-slate-200">
+      <section className="py-16 bg-white border-b border-slate-200">
         <div className="max-w-7xl mx-auto px-6 space-y-6">
           <div className="flex flex-wrap gap-1 p-1 bg-white border border-slate-200 rounded-xl w-fit">
             {DEMO_TABS.map((tab) => (

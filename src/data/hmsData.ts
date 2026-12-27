@@ -9,6 +9,8 @@ export const MEDIA_ASSETS = {
 
 export const LIVE_HMS_URL = 'https://premium-taqvion-hmss.vercel.app/';
 
+export const PITCH_VIDEO_URL = '/assets/aistudio/TAQVION_HMS_pitch_voiceD_4735e791.mp4';
+
 export type ModuleCategory =
   | 'All'
   | 'Core & Admin'
