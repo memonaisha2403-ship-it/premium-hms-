@@ -180,6 +180,88 @@
         "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": ["actorUid", "actorEmail", "action", "resourceType", "resourceId", "summary", "createdAt"]
+    },
+    "Announcement": {
+      "title": "Announcement",
+      "description": "Editable message displayed in the top running announcement strip.",
+      "type": "object",
+      "properties": {
+        "text": { "type": "string", "minLength": 2, "maxLength": 240 },
+        "linkUrl": { "type": "string", "maxLength": 300 },
+        "sortOrder": { "type": "number" },
+        "enabled": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["draft", "published"] },
+        "updatedBy": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["text", "sortOrder", "enabled", "status", "updatedBy", "updatedAt"]
+    },
+    "Regulation": {
+      "title": "Regulation",
+      "description": "Educational healthcare regulation or legislative update requiring Founder approval before publication.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 4, "maxLength": 220 },
+        "jurisdiction": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "documentType": { "type": "string", "maxLength": 100 },
+        "legalStatus": { "type": "string", "enum": ["Proposed", "Passed", "Notified", "In force", "Superseded"] },
+        "category": { "type": "string", "maxLength": 80 },
+        "summary": { "type": "string", "minLength": 10, "maxLength": 2500 },
+        "applicability": { "type": "string", "maxLength": 1200 },
+        "sourceUrl": { "type": "string", "maxLength": 1000 },
+        "secondarySourceUrl": { "type": "string", "maxLength": 1000 },
+        "publicationDate": { "type": "string", "maxLength": 60 },
+        "lastReviewedDate": { "type": "string", "maxLength": 60 },
+        "disclaimer": { "type": "string", "maxLength": 1000 },
+        "relatedPanels": { "type": "array" },
+        "status": { "type": "string", "enum": ["draft", "published", "archived"] },
+        "updatedBy": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "jurisdiction", "legalStatus", "summary", "status", "updatedBy", "updatedAt"]
+    },
+    "WebsiteConfig": {
+      "title": "WebsiteConfig",
+      "description": "Structured marketing website section configuration (pricing, before/after, service commitment, guarantee, hero media, theme, strip settings).",
+      "type": "object",
+      "properties": {
+        "sectionKey": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "headline": { "type": "string", "maxLength": 240 },
+        "subheading": { "type": "string", "maxLength": 600 },
+        "body": { "type": "string", "maxLength": 4000 },
+        "accentLabel": { "type": "string", "maxLength": 120 },
+        "primaryUrl": { "type": "string", "maxLength": 500 },
+        "secondaryUrl": { "type": "string", "maxLength": 500 },
+        "disclaimer": { "type": "string", "maxLength": 1200 },
+        "themeVariant": { "type": "string", "enum": ["light", "soft_blue", "navy"] },
+        "speedPreset": { "type": "string", "enum": ["slow", "normal", "relaxed"] },
+        "enabled": { "type": "boolean" },
+        "items": { "type": "array" },
+        "secondaryItems": { "type": "array" },
+        "status": { "type": "string", "enum": ["draft", "published"] },
+        "updatedBy": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["sectionKey", "enabled", "status", "updatedBy", "updatedAt"]
+    },
+    "VideoItem": {
+      "title": "VideoItem",
+      "description": "CMS-managed product showcase video entry.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 2, "maxLength": 180 },
+        "description": { "type": "string", "maxLength": 800 },
+        "videoUrl": { "type": "string", "maxLength": 500 },
+        "thumbnailUrl": { "type": "string", "maxLength": 500 },
+        "durationLabel": { "type": "string", "maxLength": 40 },
+        "category": { "type": "string", "maxLength": 60 },
+        "startTimeSeconds": { "type": "number" },
+        "sortOrder": { "type": "number" },
+        "status": { "type": "string", "enum": ["draft", "published"] },
+        "updatedBy": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "category", "sortOrder", "status", "updatedBy", "updatedAt"]
     }
   },
   "firestore": {
@@ -222,6 +304,22 @@
     "/audit_logs/{logId}": {
       "schema": { "$ref": "#/entities/AuditLog" },
       "description": "Immutable admin audit logs."
+    },
+    "/announcements/{announcementId}": {
+      "schema": { "$ref": "#/entities/Announcement" },
+      "description": "Top running announcement strip messages."
+    },
+    "/regulations/{regulationId}": {
+      "schema": { "$ref": "#/entities/Regulation" },
+      "description": "Educational healthcare regulations and legislative updates."
+    },
+    "/website_configs/{configId}": {
+      "schema": { "$ref": "#/entities/WebsiteConfig" },
+      "description": "Structured CMS configurations for pricing, before/after, service commitment, guarantee, hero media, and theme."
+    },
+    "/video_items/{videoId}": {
+      "schema": { "$ref": "#/entities/VideoItem" },
+      "description": "CMS-managed product showcase videos."
     }
   }
 }

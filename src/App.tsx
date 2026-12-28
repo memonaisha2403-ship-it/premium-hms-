@@ -2,12 +2,14 @@ import { useEffect, useState } from 'react';
 import { MotionConfig } from 'framer-motion';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { CmsProvider } from './lib/cmsContext';
+import { AnnouncementStrip } from './components/AnnouncementStrip';
 import { Header, RouteKey } from './components/Header';
 import { Footer } from './components/Footer';
 import { HomePage } from './pages/HomePage';
 import { ModulesPage } from './pages/ModulesPage';
 import { WorkflowsPage } from './pages/WorkflowsPage';
 import { PlatformPage } from './pages/PlatformPage';
+import { RegulationsPage } from './pages/RegulationsPage';
 import { DemoPage } from './pages/DemoPage';
 import { PricingPage } from './pages/PricingPage';
 import { CaseStudiesPage } from './pages/CaseStudiesPage';
@@ -20,6 +22,7 @@ const VALID_ROUTES: RouteKey[] = [
   'modules',
   'workflows',
   'platform',
+  'regulations',
   'demo',
   'pricing',
   'case-studies',
@@ -62,6 +65,8 @@ export default function App() {
         return <WorkflowsPage onNavigate={handleNavigate} />;
       case 'platform':
         return <PlatformPage onNavigate={handleNavigate} />;
+      case 'regulations':
+        return <RegulationsPage onNavigate={handleNavigate} />;
       case 'demo':
         return <DemoPage />;
       case 'pricing':
@@ -84,7 +89,8 @@ export default function App() {
     <ErrorBoundary>
       <MotionConfig reducedMotion="user">
         <CmsProvider>
-          <div className="min-h-screen flex flex-col bg-white text-[#020B2D]">
+          <div className="min-h-screen flex flex-col bg-white text-[#102746]">
+            {route !== 'admin' && <AnnouncementStrip onNavigate={handleNavigate} />}
             <Header currentRoute={route} onNavigate={handleNavigate} />
             <main className="flex-1">{renderPage()}</main>
             <Footer onNavigate={handleNavigate} />

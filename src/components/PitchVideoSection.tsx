@@ -263,22 +263,38 @@ export const PitchVideoSection: React.FC<PitchVideoSectionProps> = ({
                     type="button"
                     onClick={handleStartPlay}
                     aria-label="Play TAQVION HMS pitch video"
-                    className="group absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-t from-[#020B2D]/70 via-[#020B2D]/35 to-[#020B2D]/20 hover:via-[#020B2D]/20 transition-colors cursor-pointer"
+                    className="group absolute inset-0 flex flex-col items-center justify-center overflow-hidden bg-[#020B2D] cursor-pointer"
                   >
-                    <span className="relative flex items-center justify-center">
-                      {featured && (
-                        <span
-                          aria-hidden="true"
-                          className="absolute w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-[#12D9FF]/30 animate-ping"
-                        />
-                      )}
-                      <span className="relative w-18 h-18 sm:w-22 sm:h-22 rounded-full bg-[#12D9FF] text-[#020B2D] flex items-center justify-center shadow-[0_0_40px_rgba(18,217,255,0.65)] transition-transform duration-200 group-hover:scale-105">
-                        <Play className="w-8 h-8 sm:w-9 sm:h-9 ml-1 fill-current" />
+                    <div
+                      aria-hidden="true"
+                      className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(18,217,255,0.18),transparent_48%),linear-gradient(135deg,#020B2D_0%,#0B1F42_55%,#061633_100%)]"
+                    />
+                    <div
+                      aria-hidden="true"
+                      className="absolute inset-0 opacity-20 bg-[linear-gradient(to_right,#ffffff14_1px,transparent_1px),linear-gradient(to_bottom,#ffffff14_1px,transparent_1px)] bg-[size:36px_36px]"
+                    />
+                    <div className="relative z-10 flex flex-col items-center px-6 text-center">
+                      <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-[#12D9FF] mb-4">
+                        Official Pitch Film · 1:53
                       </span>
-                    </span>
-                    <span className="mt-5 px-5 py-2 rounded-lg bg-[#020B2D]/90 border border-[#12D9FF]/50 text-sm font-semibold text-white backdrop-blur-sm">
-                      Watch TAQVION HMS Overview (1:53)
-                    </span>
+                      <span className="relative flex items-center justify-center">
+                        {featured && (
+                          <span
+                            aria-hidden="true"
+                            className="absolute w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-[#12D9FF]/30 animate-ping"
+                          />
+                        )}
+                        <span className="relative w-18 h-18 sm:w-22 sm:h-22 rounded-full bg-[#12D9FF] text-[#020B2D] flex items-center justify-center shadow-[0_0_45px_rgba(18,217,255,0.7)] transition-transform duration-200 group-hover:scale-105">
+                          <Play className="w-8 h-8 sm:w-9 sm:h-9 ml-1 fill-current" />
+                        </span>
+                      </span>
+                      <span className="mt-5 text-lg sm:text-2xl font-bold tracking-tight text-white drop-shadow-md">
+                        TAQVION HMS Overview
+                      </span>
+                      <span className="mt-1.5 text-xs sm:text-sm text-slate-200/90">
+                        Hindi Narration · English On-Screen Labels
+                      </span>
+                    </div>
                   </button>
                 )}
               </div>

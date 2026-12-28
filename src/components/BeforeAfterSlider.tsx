@@ -1,225 +1,204 @@
-import React, { useState, useRef } from 'react';
-import { MoveHorizontal } from 'lucide-react';
-import { BEFORE_AFTER_ITEMS, MEDIA_ASSETS } from '../data/hmsData';
-import { SafeImage } from './SafeImage';
+import React, { useState } from 'react';
+import { ArrowRight, Check, FileSpreadsheet, Minus } from 'lucide-react';
+import {
+  DEFAULT_AFTER_POINTS,
+  DEFAULT_BEFORE_POINTS,
+} from '../data/hmsData';
+import { useCms } from '../lib/cmsContext';
+import { InteractivePreview } from './InteractivePreview';
 
 export const BeforeAfterSlider: React.FC = () => {
-  const [position, setPosition] = useState(52);
-  const [activeIndex, setActiveIndex] = useState(0);
-  const containerRef = useRef<HTMLDivElement>(null);
+  const { beforeAfterConfig } = useCms();
+  const [viewMode, setViewMode] = useState<'split' | 'before' | 'after'>('split');
 
-  const updateFromClientX = (clientX: number) => {
-    const rect = containerRef.current?.getBoundingClientRect();
-    if (!rect) return;
-    const pct = ((clientX - rect.left) / rect.width) * 100;
-    setPosition(Math.max(4, Math.min(96, pct)));
-  };
+  if (!beforeAfterConfig.enabled) return null;
 
-  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.buttons !== 1 && e.pointerType === 'mouse') return;
-    updateFromClientX(e.clientX);
-  };
+  const beforePoints =
+    beforeAfterConfig.items && beforeAfterConfig.items.length > 0
+      ? beforeAfterConfig.items
+      : DEFAULT_BEFORE_POINTS;
+
+  const afterPoints =
+    beforeAfterConfig.secondaryItems && beforeAfterConfig.secondaryItems.length > 0
+      ? beforeAfterConfig.secondaryItems
+      : DEFAULT_AFTER_POINTS;
+
+  const uploadedAfterUrl = beforeAfterConfig.secondaryUrl?.trim() || '';
+  const uploadedBeforeUrl = beforeAfterConfig.primaryUrl?.trim() || '';
 
   return (
-    <section className="py-24 bg-[#F5F7FA] border-y border-slate-200/80">
-      <div className="max-w-7xl mx-auto px-6">
-        <div className="max-w-3xl">
-          <p className="text-sm font-medium text-[#007799]">
-            Operational Transformation
-          </p>
-          <h2 className="mt-3 text-3xl sm:text-4xl font-semibold tracking-tight text-[#020B2D]">
-            From Disconnected Hospital Operations to Intelligent Digital Management.
-          </h2>
-          <p className="mt-4 text-base text-slate-600 leading-relaxed">
-            Drag the divider to compare fragmented paper-based hospital administration with structured digital workflows supported by TAQVION HMS. Results depend on each hospital’s adoption, training, and clinical operations.
-          </p>
-        </div>
+    <section
+      id="transformation"
+      className="py-20 lg:py-28 bg-[#F4F8FC] border-b border-[#DFE8EF]"
+    >
+      <div className="max-w-7xl mx-auto px-6 space-y-12">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+          <div className="max-w-4xl space-y-3">
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#087EA4]">
+              Before HMS vs After TAQVION HMS
+            </p>
+            <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-[#020B2D] leading-tight">
+              {beforeAfterConfig.headline ||
+                'Before TAQVION HMS, hospital teams work around disconnected processes. After TAQVION HMS, the platform is designed around hospital workflows.'}
+            </h2>
+            <p className="text-sm sm:text-base text-[#536579] leading-relaxed max-w-3xl">
+              {beforeAfterConfig.subheading ||
+                'Illustrative workflow comparison contrasting manual, fragmented administration with structured software workflows. Actual outcomes depend on facility adoption, training, and configuration.'}
+            </p>
+          </div>
 
-        {/* Visual Interactive Before / After Slider */}
-        <div className="mt-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-          <div className="lg:col-span-7 flex flex-col">
-            <div
-              ref={containerRef}
-              onPointerDown={(e) => {
-                e.currentTarget.setPointerCapture(e.pointerId);
-                updateFromClientX(e.clientX);
-              }}
-              onPointerMove={handlePointerMove}
-              className="relative aspect-[16/10] w-full rounded-2xl overflow-hidden select-none touch-none border border-slate-200 bg-[#020B2D] cursor-ew-resize"
-            >
-              {/* AFTER Layer (full base) */}
-              <SafeImage
-                src={MEDIA_ASSETS.afterStation}
-                alt="Modern digital hospital workstation representing TAQVION HMS workflows"
-                className="absolute inset-0 w-full h-full object-cover"
-                fallbackTitle="After TAQVION HMS"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#020B2D]/80 via-transparent to-transparent pointer-events-none" />
-              <div className="absolute bottom-5 right-5 text-right pointer-events-none max-w-[46%]">
-                <p className="text-xs font-medium text-[#12D9FF]">After TAQVION HMS</p>
-                <p className="mt-1 text-sm font-medium text-white">
-                  Centralized, role-scoped hospital operations
-                </p>
-              </div>
-
-              {/* BEFORE Layer (clipped by slider position) */}
-              <div
-                className="absolute inset-0 overflow-hidden"
-                style={{ clipPath: `inset(0 ${100 - position}% 0 0)` }}
-              >
-                <SafeImage
-                  src={MEDIA_ASSETS.beforeDesk}
-                  alt="Paper-based legacy hospital filing desk before digital workflows"
-                  className="absolute inset-0 w-full h-full object-cover"
-                  fallbackTitle="Before TAQVION HMS"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#020B2D]/85 via-[#020B2D]/20 to-transparent pointer-events-none" />
-                <div className="absolute bottom-5 left-5 pointer-events-none max-w-[46%]">
-                  <p className="text-xs font-medium text-slate-200">Before TAQVION HMS</p>
-                  <p className="mt-1 text-sm font-medium text-white">
-                    Manual folders, registers, and siloed desks
-                  </p>
-                </div>
-              </div>
-
-              {/* Divider Handle */}
-              <div
-                className="absolute top-0 bottom-0 w-[2px] bg-[#12D9FF] pointer-events-none"
-                style={{ left: `${position}%` }}
-              >
-                <div className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-10 h-10 rounded-full bg-[#020B2D] border-2 border-[#12D9FF] text-white flex items-center justify-center shadow-lg">
-                  <MoveHorizontal className="w-4 h-4" />
-                </div>
-              </div>
-            </div>
-
-            {/* Accessible Keyboard Slider Control */}
-            <div className="mt-4 flex items-center justify-between gap-4">
+          <div
+            role="group"
+            aria-label="Comparison view mode"
+            className="inline-flex items-center gap-1 p-1 rounded-xl bg-white border border-[#DFE8EF] shrink-0 self-start lg:self-end"
+          >
+            {[
+              { id: 'split', label: 'Split View' },
+              { id: 'before', label: 'Before HMS' },
+              { id: 'after', label: 'After TAQVION' },
+            ].map((opt) => (
               <button
+                key={opt.id}
                 type="button"
-                onClick={() => setPosition(100)}
-                className={`text-xs font-medium transition-colors cursor-pointer ${
-                  position > 75 ? 'text-[#020B2D]' : 'text-slate-500 hover:text-[#020B2D]'
+                onClick={() => setViewMode(opt.id as 'split' | 'before' | 'after')}
+                className={`px-3.5 py-2 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
+                  viewMode === opt.id
+                    ? 'bg-[#020B2D] text-white'
+                    : 'text-[#536579] hover:text-[#020B2D]'
                 }`}
               >
-                Focus Before
+                {opt.label}
               </button>
-              <input
-                type="range"
-                min={4}
-                max={96}
-                value={Math.round(position)}
-                onChange={(e) => setPosition(Number(e.target.value))}
-                aria-label="Compare before and after TAQVION HMS"
-                className="taqvion-slider max-w-xs"
-              />
-              <button
-                type="button"
-                onClick={() => setPosition(0)}
-                className={`text-xs font-medium transition-colors cursor-pointer ${
-                  position < 25 ? 'text-[#007799]' : 'text-slate-500 hover:text-[#020B2D]'
-                }`}
-              >
-                Focus After
-              </button>
-            </div>
-          </div>
-
-          {/* Interactive Comparison Spotlight */}
-          <div className="lg:col-span-5 bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 flex flex-col justify-between">
-            <div>
-              <div className="flex items-center justify-between gap-2 pb-4 border-b border-slate-100">
-                <span className="text-xs font-medium text-slate-500">
-                  Workflow Area {String(activeIndex + 1).padStart(2, '0')} / {String(BEFORE_AFTER_ITEMS.length).padStart(2, '0')}
-                </span>
-                <span className="text-xs font-medium text-[#007799]">
-                  {position <= 50 ? 'Viewing Digital Workflow' : 'Comparing Legacy Workflow'}
-                </span>
-              </div>
-
-              <h3 className="mt-5 text-xl font-semibold text-[#020B2D]">
-                {BEFORE_AFTER_ITEMS[activeIndex].area}
-              </h3>
-
-              <div className="mt-6 space-y-5">
-                <div
-                  className={`p-4 rounded-xl border transition-colors ${
-                    position > 50
-                      ? 'bg-[#F5F7FA] border-slate-300'
-                      : 'bg-white border-slate-200/80 opacity-80'
-                  }`}
-                >
-                  <p className="text-xs font-semibold text-slate-500">Before TAQVION HMS</p>
-                  <p className="mt-1.5 text-sm text-slate-700 leading-relaxed">
-                    {BEFORE_AFTER_ITEMS[activeIndex].before}
-                  </p>
-                </div>
-
-                <div
-                  className={`p-4 rounded-xl border transition-colors ${
-                    position <= 50
-                      ? 'bg-[#E8FCFF]/65 border-[#12D9FF]/60'
-                      : 'bg-[#F5F7FA]/60 border-slate-200/80'
-                  }`}
-                >
-                  <p className="text-xs font-semibold text-[#007799]">After TAQVION HMS</p>
-                  <p className="mt-1.5 text-sm text-[#020B2D] leading-relaxed">
-                    {BEFORE_AFTER_ITEMS[activeIndex].after}
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <div className="mt-6 pt-5 border-t border-slate-100">
-              <div className="flex flex-wrap gap-1.5">
-                {BEFORE_AFTER_ITEMS.map((item, idx) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => setActiveIndex(idx)}
-                    className={`px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer ${
-                      idx === activeIndex
-                        ? 'bg-[#020B2D] text-white'
-                        : 'bg-[#F5F7FA] text-slate-600 hover:text-[#020B2D]'
-                    }`}
-                  >
-                    {item.area.split(' ')[0]}
-                  </button>
-                ))}
-              </div>
-            </div>
+            ))}
           </div>
         </div>
 
-        {/* Full 9-row hairline comparison ledger */}
-        <div className="mt-12 bg-white border border-slate-200 rounded-2xl overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse min-w-[640px]">
-              <thead>
-                <tr className="border-b border-slate-200 bg-[#F5F7FA]/70 text-xs font-semibold text-slate-600">
-                  <th className="py-3.5 px-6 w-[22%]">Operational Area</th>
-                  <th className="py-3.5 px-6 w-[39%]">Before TAQVION HMS</th>
-                  <th className="py-3.5 px-6 w-[39%]">Supported With TAQVION HMS</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 text-sm">
-                {BEFORE_AFTER_ITEMS.map((item, idx) => (
-                  <tr
-                    key={item.id}
-                    onClick={() => setActiveIndex(idx)}
-                    className={`cursor-pointer transition-colors ${
-                      idx === activeIndex ? 'bg-[#E8FCFF]/35' : 'hover:bg-slate-50'
-                    }`}
-                  >
-                    <td className="py-4 px-6 font-medium text-[#020B2D]">{item.area}</td>
-                    <td className="py-4 px-6 text-slate-600">{item.before}</td>
-                    <td className="py-4 px-6 text-[#020B2D]">{item.after}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+        {/* Clean Split-Screen / Stacked Software Comparison */}
+        <div
+          className={`grid gap-8 items-stretch ${
+            viewMode === 'split' ? 'grid-cols-1 lg:grid-cols-2' : 'grid-cols-1 max-w-4xl mx-auto'
+          }`}
+        >
+          {/* BEFORE SIDE: Muted light grey administrative paperwork presentation */}
+          {(viewMode === 'split' || viewMode === 'before') && (
+            <div className="rounded-2xl border border-[#DFE8EF] bg-[#EEF2F6] p-6 sm:p-8 flex flex-col justify-between space-y-6">
+              <div className="space-y-5">
+                <div className="flex items-center justify-between gap-2 pb-4 border-b border-slate-300/70">
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-[0.1em] text-[#536579]">
+                      Before TAQVION HMS
+                    </p>
+                    <h3 className="mt-1 text-xl font-bold text-[#102746]">
+                      Disconnected manual processes
+                    </h3>
+                  </div>
+                  <FileSpreadsheet className="w-6 h-6 text-[#536579] shrink-0" />
+                </div>
+
+                {uploadedBeforeUrl ? (
+                  <img
+                    src={uploadedBeforeUrl}
+                    alt="Legacy manual administrative workflow representation"
+                    referrerPolicy="no-referrer"
+                    className="w-full h-56 object-cover rounded-xl border border-slate-300/70"
+                  />
+                ) : (
+                  <div className="rounded-xl border border-dashed border-slate-300 bg-white/70 p-4 grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-[11px] text-[#536579]">
+                    {[
+                      'OPD Paper Register',
+                      'Handwritten Slips',
+                      'Loose Lab Sheets',
+                      'Separate Bill Book',
+                      'Manual Stock Ledger',
+                      'Phone Follow-Ups',
+                    ].map((sheet) => (
+                      <div
+                        key={sheet}
+                        className="p-2.5 rounded-lg border border-slate-200 bg-[#F4F8FC]"
+                      >
+                        <p className="font-medium text-[#102746]">{sheet}</p>
+                        <p className="mt-0.5 text-[10px] text-[#536579]">
+                          Siloed record
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                <ul className="space-y-2.5 text-sm text-[#536579]">
+                  {beforePoints.map((pt) => (
+                    <li key={pt} className="flex items-start gap-2.5">
+                      <Minus className="w-4 h-4 mt-0.5 text-slate-400 shrink-0" />
+                      <span>{pt}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <p className="pt-4 border-t border-slate-300/60 text-xs text-[#536579]">
+                Illustrative fragmented administrative workflow before digital coordination.
+              </p>
+            </div>
+          )}
+
+          {/* AFTER SIDE: Crisp white/blue TAQVION HMS software frame */}
+          {(viewMode === 'split' || viewMode === 'after') && (
+            <div className="rounded-2xl border border-[#087EA4]/35 bg-white p-6 sm:p-8 flex flex-col justify-between space-y-6 shadow-[0_20px_50px_-28px_rgba(2,11,45,0.22)]">
+              <div className="space-y-5">
+                <div className="flex items-center justify-between gap-2 pb-4 border-b border-[#DFE8EF]">
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-[0.1em] text-[#087EA4]">
+                      After TAQVION HMS
+                    </p>
+                    <h3 className="mt-1 text-xl font-bold text-[#020B2D]">
+                      Structured hospital software workflows
+                    </h3>
+                  </div>
+                  <ArrowRight className="w-5 h-5 text-[#087EA4] shrink-0" />
+                </div>
+
+                {uploadedAfterUrl ? (
+                  <div className="rounded-xl bg-[#020B2D] p-2">
+                    <img
+                      src={uploadedAfterUrl}
+                      alt="Actual TAQVION HMS software interface"
+                      referrerPolicy="no-referrer"
+                      className="w-full h-56 object-cover object-top rounded-lg"
+                    />
+                  </div>
+                ) : (
+                  <div className="rounded-xl bg-[#020B2D] p-2">
+                    <InteractivePreview
+                      kind="dashboard"
+                      title="TAQVION HMS Unified Workspace"
+                    />
+                  </div>
+                )}
+
+                <ul className="space-y-2.5 text-sm text-[#102746]">
+                  {afterPoints.map((pt) => (
+                    <li key={pt} className="flex items-start gap-2.5">
+                      <Check className="w-4 h-4 mt-0.5 text-[#087EA4] shrink-0" />
+                      <span>{pt}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <p className="pt-4 border-t border-[#DFE8EF] text-xs text-[#536579]">
+                {uploadedAfterUrl
+                  ? 'Displaying Founder-uploaded TAQVION HMS screenshot.'
+                  : 'Illustrative software preview — upload actual HMS screenshots in Founder Admin.'}
+              </p>
+            </div>
+          )}
         </div>
+
+        {/* Disclaimer */}
+        <p className="text-xs text-[#536579] max-w-4xl leading-relaxed">
+          {beforeAfterConfig.disclaimer ||
+            'These are illustrative workflow comparisons — not published as proven customer results, percentage improvements, hours saved, or guaranteed financial outcomes.'}
+        </p>
       </div>
     </section>
   );

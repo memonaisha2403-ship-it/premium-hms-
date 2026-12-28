@@ -2,16 +2,18 @@
 
 @theme {
   --color-navy: #020B2D;
-  --color-navy-900: #05113D;
-  --color-navy-800: #0A1B52;
-  --color-navy-700: #152B6E;
+  --color-navy-900: #102746;
+  --color-navy-800: #153158;
+  --color-navy-700: #1F4173;
   --color-cyan-brand: #12D9FF;
-  --color-cyan-pale: #E8FCFF;
-  --color-cyan-ink: #007799;
-  --color-surface-light: #F5F7FA;
+  --color-cyan-pale: #EAF5FB;
+  --color-blue-pro: #087EA4;
+  --color-surface-light: #F4F8FC;
+  --color-body: #536579;
+  --color-border-soft: #DFE8EF;
 
-  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-display: "Manrope", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-sans: "Manrope", "DM Sans", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
@@ -19,8 +21,12 @@
   html {
     scroll-behavior: smooth;
     font-family: var(--font-sans);
-    color: #020B2D;
+    color: #102746;
     background-color: #FFFFFF;
+  }
+
+  body {
+    overflow-x: clip;
   }
 
   h1, h2, h3, h4, h5, h6 {
@@ -33,7 +39,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid #0088B0;
+    outline: 2px solid #087EA4;
     outline-offset: 2px;
   }
 }
@@ -49,7 +55,14 @@
   }
 }
 
-/* Custom hairline architectural grid for subtle deep-navy depth */
+/* Subtle software perspective grid patterns */
+.software-grid-light {
+  background-image:
+    linear-gradient(to right, rgba(16, 39, 70, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(16, 39, 70, 0.045) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
 .navy-grid-pattern {
   background-image:
     linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
@@ -59,9 +72,54 @@
 
 .light-grid-pattern {
   background-image:
-    linear-gradient(to right, rgba(2, 11, 45, 0.035) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(2, 11, 45, 0.035) 1px, transparent 1px);
+    linear-gradient(to right, rgba(16, 39, 70, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(16, 39, 70, 0.035) 1px, transparent 1px);
   background-size: 48px 48px;
+}
+
+/* Accessible running announcement marquee */
+@keyframes taqvion-marquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.taqvion-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: taqvion-marquee 42s linear infinite;
+  will-change: transform;
+}
+
+.taqvion-marquee-track[data-speed="slow"] {
+  animation-duration: 58s;
+}
+
+.taqvion-marquee-track[data-speed="relaxed"] {
+  animation-duration: 46s;
+}
+
+.taqvion-marquee-track[data-speed="normal"] {
+  animation-duration: 34s;
+}
+
+.taqvion-marquee-track[data-paused="true"],
+.taqvion-marquee-wrapper:hover .taqvion-marquee-track,
+.taqvion-marquee-wrapper:focus-within .taqvion-marquee-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .taqvion-marquee-track {
+    animation: none !important;
+    transform: none !important;
+    width: auto;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
 }
 
 /* Accessible custom range slider for Growth Simulator */
@@ -71,7 +129,7 @@ input[type="range"].taqvion-slider {
   width: 100%;
   height: 4px;
   border-radius: 9999px;
-  background: #DCE3EE;
+  background: #DFE8EF;
   outline: none;
 }
 

@@ -1,23 +1,23 @@
 import React, { useState } from 'react';
 import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
-import { ArrowUpRight, CheckCircle2, Mail, MessageSquare } from 'lucide-react';
-import { HOSPITAL_TYPES, LIVE_HMS_URL } from '../data/hmsData';
+import { ArrowUpRight, CheckCircle2, Mail, MessageSquare, Phone } from 'lucide-react';
+import { HOSPITAL_TYPES, LIVE_HMS_URL, VERIFIED_CONTACT } from '../data/hmsData';
 import { useCms } from '../lib/cmsContext';
 import { db, handleFirestoreError, OperationType } from '../lib/firebase';
 import { EMAIL_REGEX, LIMITS, truncate } from '../lib/validation';
 
 const INQUIRY_CATEGORIES = [
+  { id: 'demo', label: 'Request Personal Demo' },
+  { id: 'pricing', label: 'Request a Quotation' },
   { id: 'partnership', label: 'Hospital Partnership' },
-  { id: 'demo', label: 'Product Demo' },
-  { id: 'sales', label: 'Sales Inquiry' },
-  { id: 'investor', label: 'Investor Inquiry' },
+  { id: 'sales', label: 'Discuss Requirements' },
   { id: 'technology', label: 'Technology Partnership' },
 ] as const;
 
 export const ContactPage: React.FC = () => {
   const { contactContent } = useCms();
 
-  const [inquiryType, setInquiryType] = useState<string>('partnership');
+  const [inquiryType, setInquiryType] = useState<string>('demo');
   const [hospitalName, setHospitalName] = useState('');
   const [contactPerson, setContactPerson] = useState('');
   const [designation, setDesignation] = useState('');
@@ -35,7 +35,7 @@ export const ContactPage: React.FC = () => {
     e.preventDefault();
     setErrorMsg('');
 
-    if (hospitalName.trim().length < 2) return setErrorMsg('Please enter your organization name.');
+    if (hospitalName.trim().length < 2) return setErrorMsg('Please enter your hospital or organization name.');
     if (contactPerson.trim().length < 2) return setErrorMsg('Please enter your name.');
     if (!EMAIL_REGEX.test(email.trim())) return setErrorMsg('Please enter a valid email.');
     if (phone.trim().length < LIMITS.PHONE_MIN) return setErrorMsg('Please enter a valid phone number.');
@@ -62,91 +62,104 @@ export const ContactPage: React.FC = () => {
       });
       setSubmitted(true);
     } catch (err) {
-      setErrorMsg('Unable to submit inquiry right now. Please try again.');
+      setErrorMsg('Unable to save your enquiry to the server right now. You may also contact TAQVION directly via WhatsApp, phone, or email listed on this page.');
       handleFirestoreError(err, OperationType.CREATE, 'demo_requests');
     } finally {
       setSubmitting(false);
     }
   };
 
-  const emailHref = contactContent.contactEmail
-    ? `mailto:${contactContent.contactEmail}`
-    : null;
-  const whatsappHref = contactContent.whatsappNumber
-    ? `https://wa.me/${contactContent.whatsappNumber.replace(/[^\d]/g, '')}`
-    : null;
+  const displayEmail = contactContent.contactEmail || VERIFIED_CONTACT.email;
+  const displayPhone = contactContent.contactPhone || VERIFIED_CONTACT.phoneNumber;
+  const displayWhatsapp = contactContent.whatsappNumber || VERIFIED_CONTACT.whatsappNumber;
+  const cleanWhatsapp = displayWhatsapp.replace(/[^\d]/g, '');
+  const whatsappHref = `https://wa.me/${cleanWhatsapp.length === 10 ? `91${cleanWhatsapp}` : cleanWhatsapp}`;
+  const cleanPhone = displayPhone.replace(/[^\d+]/g, '');
+  const phoneHref = `tel:${cleanPhone.length === 10 ? `+91${cleanPhone}` : cleanPhone}`;
 
   return (
     <div className="bg-white min-h-screen">
-      <section className="bg-[#F5F7FA] border-b border-slate-200 py-16">
-        <div className="max-w-7xl mx-auto px-6">
-          <p className="text-sm font-medium text-[#007799]">Contact &amp; Partnerships</p>
-          <h1 className="mt-3 text-3xl sm:text-5xl font-semibold tracking-tight text-[#020B2D] max-w-3xl">
+      <section className="bg-[#F4F8FC] border-b border-[#DFE8EF] py-16">
+        <div className="max-w-7xl mx-auto px-6 space-y-3">
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#087EA4]">
+            Contact &amp; Personal Demo
+          </p>
+          <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-[#020B2D] max-w-3xl">
             {contactContent.title}
           </h1>
-          <p className="mt-4 text-base text-slate-600 max-w-2xl leading-relaxed">
+          <p className="text-base text-[#536579] max-w-2xl leading-relaxed">
             {contactContent.subtitle}
           </p>
         </div>
       </section>
 
       <section className="py-20 max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-12">
-        {/* Editable Contact Configuration */}
+        {/* Verified Contact Card */}
         <div className="lg:col-span-5 space-y-6">
-          <div className="p-7 rounded-2xl bg-[#020B2D] text-white space-y-5">
-            <h2 className="text-xl font-semibold">TAQVION AI &amp; Technology Agency</h2>
-            <p className="text-sm text-slate-300 leading-relaxed">
-              {contactContent.address || 'Digital Healthcare Solutions'}
-            </p>
-            <div className="pt-3 border-t border-white/15 space-y-3 text-sm">
+          <div className="p-8 rounded-2xl bg-[#020B2D] text-white space-y-6">
+            <div>
+              <h2 className="text-xl font-bold">TAQVION AI &amp; Technology Agency</h2>
+              <p className="mt-1.5 text-sm text-[#EAF5FB]/75 leading-relaxed">
+                {contactContent.address || 'Specialized Hospital Management Software'}
+              </p>
+            </div>
+
+            <div className="pt-4 border-t border-white/15 space-y-3.5 text-sm">
               <a
-                href={contactContent.liveAppUrl || LIVE_HMS_URL}
+                href={VERIFIED_CONTACT.websiteUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center justify-between text-[#12D9FF] hover:text-white transition-colors"
               >
-                <span>Live HMS Preview Website</span>
+                <span>{VERIFIED_CONTACT.websiteLabel}</span>
                 <ArrowUpRight className="w-4 h-4" />
               </a>
 
-              {emailHref && (
-                <a
-                  href={emailHref}
-                  className="flex items-center gap-2 text-slate-200 hover:text-white transition-colors"
-                >
-                  <Mail className="w-4 h-4 text-[#12D9FF]" />
-                  <span>{contactContent.contactEmail}</span>
-                </a>
-              )}
+              <a
+                href={contactContent.liveAppUrl || LIVE_HMS_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center justify-between text-[#EAF5FB]/85 hover:text-white transition-colors"
+              >
+                <span>Live HMS Preview</span>
+                <ArrowUpRight className="w-4 h-4" />
+              </a>
 
-              {whatsappHref && (
-                <a
-                  href={whatsappHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 mt-2 px-4 py-2.5 rounded-lg bg-[#12D9FF] text-[#020B2D] font-semibold text-xs hover:bg-[#3CE1FF] transition-colors"
-                >
-                  <MessageSquare className="w-4 h-4" />
-                  Connect via WhatsApp
-                </a>
-              )}
+              <a
+                href={`mailto:${displayEmail}`}
+                className="flex items-center gap-2.5 text-[#EAF5FB] hover:text-[#12D9FF] transition-colors"
+              >
+                <Mail className="w-4 h-4 text-[#12D9FF] shrink-0" />
+                <span>{displayEmail}</span>
+              </a>
 
-              {!emailHref && !whatsappHref && (
-                <p className="text-xs text-slate-400 leading-relaxed">
-                  Verified email and WhatsApp contact details can be configured directly by an authorized administrator inside the Admin CMS panel.
-                </p>
-              )}
+              <a
+                href={phoneHref}
+                className="flex items-center gap-2.5 text-[#EAF5FB] hover:text-[#12D9FF] transition-colors"
+              >
+                <Phone className="w-4 h-4 text-[#12D9FF] shrink-0" />
+                <span className="font-mono tabular-nums">{displayPhone}</span>
+              </a>
+
+              <a
+                href={whatsappHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 mt-2 px-5 py-3 rounded-lg bg-[#12D9FF] text-[#020B2D] font-semibold text-xs hover:bg-[#3CE1FF] transition-colors"
+              >
+                <MessageSquare className="w-4 h-4" />
+                WhatsApp: {displayWhatsapp}
+              </a>
             </div>
           </div>
 
-          <div className="p-6 rounded-2xl border border-slate-200 bg-[#F5F7FA] space-y-2.5 text-sm">
-            <h3 className="font-semibold text-[#020B2D]">Inquiry Channels</h3>
-            <ul className="space-y-1.5 text-slate-600">
-              <li>— Hospital partnerships &amp; pilot programs</li>
-              <li>— Product demonstrations &amp; walkthroughs</li>
-              <li>— Commercial &amp; pricing inquiries</li>
-              <li>— Investor conversations</li>
-              <li>— Technology &amp; integration partnerships</li>
+          <div className="p-6 rounded-2xl border border-[#DFE8EF] bg-[#F4F8FC] space-y-2.5 text-sm">
+            <h3 className="font-bold text-[#020B2D]">How we can help</h3>
+            <ul className="space-y-1.5 text-[#536579]">
+              <li>— Request Personal Demo</li>
+              <li>— Discuss Your Hospital Requirements</li>
+              <li>— Request a Quotation (from ₹1,50,000 onwards)</li>
+              <li>— Hospital &amp; technology partnerships</li>
             </ul>
           </div>
         </div>
@@ -154,20 +167,20 @@ export const ContactPage: React.FC = () => {
         {/* Contact Form */}
         <div className="lg:col-span-7">
           {submitted ? (
-            <div className="p-8 rounded-2xl bg-[#E8FCFF]/50 border border-[#12D9FF]/60 space-y-3">
-              <CheckCircle2 className="w-8 h-8 text-[#007799]" />
-              <h2 className="text-2xl font-semibold text-[#020B2D]">Message submitted</h2>
-              <p className="text-sm text-slate-700 leading-relaxed">
-                Thank you for contacting TAQVION AI &amp; Technology Agency. Your inquiry has been securely saved for review by our team.
+            <div className="p-8 rounded-2xl bg-[#EAF5FB] border border-[#087EA4]/40 space-y-3">
+              <CheckCircle2 className="w-8 h-8 text-[#087EA4]" />
+              <h2 className="text-2xl font-bold text-[#020B2D]">Enquiry saved</h2>
+              <p className="text-sm text-[#102746] leading-relaxed">
+                Thank you for contacting TAQVION AI &amp; Technology Agency. Your enquiry has been saved securely in the CMS for review by the team. For urgent discussions, you may also reach us directly via phone ({displayPhone}) or WhatsApp ({displayWhatsapp}).
               </p>
             </div>
           ) : (
             <form
               onSubmit={handleSubmit}
-              className="p-7 sm:p-10 rounded-2xl border border-slate-200 bg-white space-y-5"
+              className="p-7 sm:p-10 rounded-2xl border border-[#DFE8EF] bg-white space-y-5"
             >
               <div>
-                <p className="text-sm font-medium text-[#020B2D] mb-2">Inquiry Type</p>
+                <p className="text-sm font-semibold text-[#020B2D] mb-2">Enquiry Type</p>
                 <div className="flex flex-wrap gap-1.5">
                   {INQUIRY_CATEGORIES.map((cat) => (
                     <button
@@ -177,7 +190,7 @@ export const ContactPage: React.FC = () => {
                       className={`px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors cursor-pointer ${
                         inquiryType === cat.id
                           ? 'bg-[#020B2D] text-white border-[#020B2D]'
-                          : 'bg-[#F5F7FA] text-slate-600 border-slate-200 hover:border-slate-400'
+                          : 'bg-[#F4F8FC] text-[#536579] border-[#DFE8EF] hover:border-[#087EA4]'
                       }`}
                     >
                       {cat.label}
@@ -189,7 +202,7 @@ export const ContactPage: React.FC = () => {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label htmlFor="c-org" className="block text-sm font-medium text-[#020B2D] mb-1">
-                    Organization / Hospital *
+                    Hospital / Organization *
                   </label>
                   <input
                     id="c-org"
@@ -197,12 +210,12 @@ export const ContactPage: React.FC = () => {
                     required
                     value={hospitalName}
                     onChange={(e) => setHospitalName(e.target.value)}
-                    className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 focus:border-[#007799] focus:outline-none"
+                    className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-[#DFE8EF] focus:border-[#087EA4] focus:outline-none"
                   />
                 </div>
                 <div>
                   <label htmlFor="c-name" className="block text-sm font-medium text-[#020B2D] mb-1">
-                    Your Name *
+                    Full Name *
                   </label>
                   <input
                     id="c-name"
@@ -210,7 +223,7 @@ export const ContactPage: React.FC = () => {
                     required
                     value={contactPerson}
                     onChange={(e) => setContactPerson(e.target.value)}
-                    className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 focus:border-[#007799] focus:outline-none"
+                    className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-[#DFE8EF] focus:border-[#087EA4] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -223,7 +236,7 @@ export const ContactPage: React.FC = () => {
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 focus:border-[#007799] focus:outline-none"
+                    className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-[#DFE8EF] focus:border-[#087EA4] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -236,7 +249,7 @@ export const ContactPage: React.FC = () => {
                     required
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
-                    className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 focus:border-[#007799] focus:outline-none"
+                    className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-[#DFE8EF] focus:border-[#087EA4] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -248,7 +261,7 @@ export const ContactPage: React.FC = () => {
                     type="text"
                     value={designation}
                     onChange={(e) => setDesignation(e.target.value)}
-                    className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 focus:border-[#007799] focus:outline-none"
+                    className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-[#DFE8EF] focus:border-[#087EA4] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -260,25 +273,25 @@ export const ContactPage: React.FC = () => {
                     type="text"
                     value={city}
                     onChange={(e) => setCity(e.target.value)}
-                    className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 focus:border-[#007799] focus:outline-none"
+                    className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-[#DFE8EF] focus:border-[#087EA4] focus:outline-none"
                   />
                 </div>
               </div>
 
               <div>
                 <label htmlFor="c-msg" className="block text-sm font-medium text-[#020B2D] mb-1">
-                  Message
+                  Required Modules &amp; Message
                 </label>
                 <textarea
                   id="c-msg"
                   rows={4}
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
-                  className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 focus:border-[#007799] focus:outline-none"
+                  className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-[#DFE8EF] focus:border-[#087EA4] focus:outline-none"
                 />
               </div>
 
-              <label className="flex items-start gap-2.5 text-xs text-slate-600 cursor-pointer">
+              <label className="flex items-start gap-2.5 text-xs text-[#536579] cursor-pointer">
                 <input
                   type="checkbox"
                   checked={consentAccepted}
@@ -286,7 +299,7 @@ export const ContactPage: React.FC = () => {
                   className="mt-0.5 w-4 h-4 accent-[#020B2D]"
                 />
                 <span>
-                  I consent to TAQVION AI &amp; Technology Agency storing these details to respond to my inquiry.
+                  I consent to TAQVION AI &amp; Technology Agency storing these details to respond to my enquiry.
                 </span>
               </label>
 
@@ -299,9 +312,9 @@ export const ContactPage: React.FC = () => {
               <button
                 type="submit"
                 disabled={submitting}
-                className="px-7 py-3 rounded-lg bg-[#020B2D] text-white text-sm font-semibold hover:bg-[#0A1B52] disabled:opacity-60 transition-colors cursor-pointer"
+                className="px-7 py-3 rounded-lg bg-[#020B2D] text-white text-sm font-semibold hover:bg-[#102746] disabled:opacity-60 transition-colors cursor-pointer"
               >
-                {submitting ? 'Sending...' : 'Send Inquiry'}
+                {submitting ? 'Saving enquiry...' : 'Submit Enquiry'}
               </button>
             </form>
           )}

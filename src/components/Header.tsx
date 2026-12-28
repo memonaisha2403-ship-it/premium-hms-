@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
-import { Menu, X } from 'lucide-react';
+import { ChevronDown, Menu, X } from 'lucide-react';
 
 export type RouteKey =
   | 'home'
   | 'modules'
   | 'workflows'
   | 'platform'
+  | 'regulations'
   | 'demo'
   | 'pricing'
   | 'case-studies'
@@ -18,110 +19,152 @@ interface HeaderProps {
   onNavigate: (route: RouteKey) => void;
 }
 
+const PANEL_DROPDOWN_ITEMS: { label: string; desc: string; route: RouteKey }[] = [
+  {
+    label: 'All HMS Panels',
+    desc: 'Browse verified department software views & features',
+    route: 'modules',
+  },
+  {
+    label: 'Department Workflows',
+    desc: 'Follow clinical handoffs & role permissions matrix',
+    route: 'workflows',
+  },
+  {
+    label: 'Platform & Architecture',
+    desc: 'Technical architecture, AI drafting limits & readiness',
+    route: 'platform',
+  },
+];
+
 const PRIMARY_LINKS: { label: string; route: RouteKey }[] = [
-  { label: 'Modules', route: 'modules' },
-  { label: 'Workflows', route: 'workflows' },
-  { label: 'Platform', route: 'platform' },
+  { label: 'Regulations', route: 'regulations' },
   { label: 'Pricing', route: 'pricing' },
-  { label: 'Company', route: 'about' },
+  { label: 'About', route: 'about' },
+  { label: 'Contact', route: 'contact' },
 ];
 
 export const Header: React.FC<HeaderProps> = ({ currentRoute, onNavigate }) => {
   const [mobileOpen, setMobileOpen] = useState(false);
-
-  const isDarkHeroTop = currentRoute === 'home';
+  const [panelsMenuOpen, setPanelsMenuOpen] = useState(false);
 
   const handleLink = (route: RouteKey) => {
     setMobileOpen(false);
+    setPanelsMenuOpen(false);
     onNavigate(route);
   };
 
+  const panelsActive =
+    currentRoute === 'modules' ||
+    currentRoute === 'workflows' ||
+    currentRoute === 'platform';
+
   return (
-    <header
-      className={`sticky top-0 z-40 border-b transition-colors duration-200 ${
-        isDarkHeroTop
-          ? 'bg-[#020B2D]/95 border-white/10 text-white backdrop-blur-md'
-          : 'bg-white/95 border-slate-200 text-[#020B2D] backdrop-blur-md'
-      }`}
-    >
+    <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#DFE8EF] text-[#102746]">
       <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between gap-8">
-        {/* Zone 1: Brand mark and wordmark */}
+        {/* Zone 1: Original TAQVION logo & single-line wordmark */}
         <button
           type="button"
           onClick={() => handleLink('home')}
-          className={`inline-flex items-center gap-2.5 text-lg font-bold tracking-tight whitespace-nowrap shrink-0 cursor-pointer font-[var(--font-display)] ${
-            isDarkHeroTop ? 'text-white' : 'text-[#020B2D]'
-          }`}
+          className="inline-flex items-center gap-2.5 text-lg font-bold tracking-tight text-[#020B2D] whitespace-nowrap shrink-0 cursor-pointer"
         >
           <img
             src="/assets/aistudio/logo_9b419a5f.jpeg"
-            alt="TAQVION logo"
-            className="w-8 h-8 rounded-lg object-cover shrink-0 border border-white/10"
+            alt="TAQVION HMS logo"
+            className="w-8 h-8 rounded-lg object-cover shrink-0 border border-[#DFE8EF]"
           />
           <span>TAQVION HMS</span>
         </button>
 
-        {/* Zone 2: 5 concise single-line text nav links */}
+        {/* Zone 2: 5 clean single-line navigation links */}
         <nav
           aria-label="Primary navigation"
-          className="hidden md:flex items-center gap-7"
+          className="hidden lg:flex items-center gap-7"
         >
+          <div
+            className="relative"
+            onMouseEnter={() => setPanelsMenuOpen(true)}
+            onMouseLeave={() => setPanelsMenuOpen(false)}
+          >
+            <button
+              type="button"
+              aria-expanded={panelsMenuOpen}
+              onClick={() => setPanelsMenuOpen((prev) => !prev)}
+              className={`relative inline-flex items-center gap-1 py-1 text-sm font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                panelsActive
+                  ? 'text-[#020B2D]'
+                  : 'text-[#536579] hover:text-[#020B2D]'
+              }`}
+            >
+              <span>HMS Panels</span>
+              <ChevronDown className="w-3.5 h-3.5" />
+              {panelsActive && (
+                <span className="absolute left-0 right-0 -bottom-0.5 h-[1.5px] bg-[#087EA4]" />
+              )}
+            </button>
+
+            {panelsMenuOpen && (
+              <div className="absolute left-0 top-full pt-2 w-80 z-50">
+                <div className="rounded-xl bg-white border border-[#DFE8EF] shadow-xl p-2 space-y-1">
+                  {PANEL_DROPDOWN_ITEMS.map((item) => (
+                    <button
+                      key={item.route}
+                      type="button"
+                      onClick={() => handleLink(item.route)}
+                      className="w-full text-left px-3.5 py-2.5 rounded-lg hover:bg-[#EAF5FB] transition-colors cursor-pointer"
+                    >
+                      <p className="text-sm font-semibold text-[#020B2D]">
+                        {item.label}
+                      </p>
+                      <p className="text-xs text-[#536579] mt-0.5">
+                        {item.desc}
+                      </p>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+
           {PRIMARY_LINKS.map((link) => {
             const active =
               currentRoute === link.route ||
-              (link.route === 'about' &&
-                (currentRoute === 'case-studies' || currentRoute === 'contact'));
+              (link.route === 'about' && currentRoute === 'case-studies');
             return (
               <button
                 key={link.route}
                 type="button"
                 onClick={() => handleLink(link.route)}
                 className={`relative py-1 text-sm font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
-                  isDarkHeroTop
-                    ? active
-                      ? 'text-[#12D9FF]'
-                      : 'text-slate-200 hover:text-white'
-                    : active
+                  active
                     ? 'text-[#020B2D]'
-                    : 'text-slate-600 hover:text-[#020B2D]'
+                    : 'text-[#536579] hover:text-[#020B2D]'
                 }`}
               >
                 {link.label}
                 {active && (
-                  <span
-                    className={`absolute left-0 right-0 -bottom-0.5 h-[1.5px] ${
-                      isDarkHeroTop ? 'bg-[#12D9FF]' : 'bg-[#020B2D]'
-                    }`}
-                  />
+                  <span className="absolute left-0 right-0 -bottom-0.5 h-[1.5px] bg-[#087EA4]" />
                 )}
               </button>
             );
           })}
         </nav>
 
-        {/* Zone 3: 1 primary action */}
+        {/* Zone 3: 1 primary CTA */}
         <div className="flex items-center gap-3 shrink-0">
           <button
             type="button"
             onClick={() => handleLink('demo')}
-            className={`hidden sm:inline-flex items-center justify-center px-5 py-2 text-xs font-semibold rounded-lg whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
-              isDarkHeroTop
-                ? 'bg-[#12D9FF] text-[#020B2D] hover:bg-[#3CE1FF]'
-                : 'bg-[#020B2D] text-white hover:bg-[#0A1B52]'
-            }`}
+            className="hidden sm:inline-flex items-center justify-center px-5 py-2.5 text-xs font-semibold rounded-lg bg-[#020B2D] text-white hover:bg-[#102746] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
-            Book Live Demo
+            Request Demo
           </button>
 
           <button
             type="button"
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
             onClick={() => setMobileOpen((prev) => !prev)}
-            className={`md:hidden inline-flex items-center justify-center w-10 h-10 rounded-lg transition-colors cursor-pointer ${
-              isDarkHeroTop
-                ? 'text-white hover:bg-white/10'
-                : 'text-[#020B2D] hover:bg-slate-100'
-            }`}
+            className="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-lg text-[#020B2D] hover:bg-[#F4F8FC] transition-colors cursor-pointer"
           >
             {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
@@ -130,23 +173,18 @@ export const Header: React.FC<HeaderProps> = ({ currentRoute, onNavigate }) => {
 
       {/* Mobile navigation drawer */}
       {mobileOpen && (
-        <div
-          className={`md:hidden border-t px-6 py-5 space-y-1 ${
-            isDarkHeroTop
-              ? 'bg-[#020B2D] border-white/10 text-white'
-              : 'bg-white border-slate-200 text-[#020B2D]'
-          }`}
-        >
+        <div className="lg:hidden border-t border-[#DFE8EF] bg-white px-6 py-5 space-y-1 text-[#102746]">
           {[
             { label: 'Home', route: 'home' as RouteKey },
-            { label: 'Modules (30)', route: 'modules' as RouteKey },
-            { label: 'Workflows', route: 'workflows' as RouteKey },
-            { label: 'Platform & Security', route: 'platform' as RouteKey },
-            { label: 'Pricing', route: 'pricing' as RouteKey },
+            { label: 'HMS Panels & Features', route: 'modules' as RouteKey },
+            { label: 'Department Workflows', route: 'workflows' as RouteKey },
+            { label: 'Platform & Architecture', route: 'platform' as RouteKey },
+            { label: 'Healthcare Regulations', route: 'regulations' as RouteKey },
+            { label: 'Pricing (₹1,50,000+)', route: 'pricing' as RouteKey },
             { label: 'Case Studies', route: 'case-studies' as RouteKey },
             { label: 'About TAQVION', route: 'about' as RouteKey },
-            { label: 'Contact & Partnerships', route: 'contact' as RouteKey },
-            { label: 'Admin CMS', route: 'admin' as RouteKey },
+            { label: 'Contact', route: 'contact' as RouteKey },
+            { label: 'Founder Admin CMS', route: 'admin' as RouteKey },
           ].map((item) => (
             <button
               key={item.route}
@@ -154,12 +192,8 @@ export const Header: React.FC<HeaderProps> = ({ currentRoute, onNavigate }) => {
               onClick={() => handleLink(item.route)}
               className={`block w-full text-left py-2.5 px-3 rounded-lg text-sm font-medium transition-colors cursor-pointer ${
                 currentRoute === item.route
-                  ? isDarkHeroTop
-                    ? 'bg-white/10 text-[#12D9FF]'
-                    : 'bg-[#F5F7FA] text-[#020B2D]'
-                  : isDarkHeroTop
-                  ? 'text-slate-200 hover:bg-white/5'
-                  : 'text-slate-600 hover:bg-slate-50'
+                  ? 'bg-[#EAF5FB] text-[#020B2D]'
+                  : 'text-[#536579] hover:bg-[#F4F8FC]'
               }`}
             >
               {item.label}
@@ -169,13 +203,9 @@ export const Header: React.FC<HeaderProps> = ({ currentRoute, onNavigate }) => {
             <button
               type="button"
               onClick={() => handleLink('demo')}
-              className={`w-full py-3 px-4 rounded-lg text-sm font-semibold cursor-pointer ${
-                isDarkHeroTop
-                  ? 'bg-[#12D9FF] text-[#020B2D]'
-                  : 'bg-[#020B2D] text-white'
-              }`}
+              className="w-full py-3 px-4 rounded-lg text-sm font-semibold bg-[#020B2D] text-white cursor-pointer"
             >
-              Book a Live Demo
+              Request a Personal Demo
             </button>
           </div>
         </div>

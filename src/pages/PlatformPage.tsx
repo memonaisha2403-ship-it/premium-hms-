@@ -7,8 +7,7 @@ import {
   Smartphone,
   FileCheck2,
 } from 'lucide-react';
-import { MEDIA_ASSETS } from '../data/hmsData';
-import { SafeImage } from '../components/SafeImage';
+import { InteractivePreview } from '../components/InteractivePreview';
 import { RouteKey } from '../components/Header';
 
 interface PlatformPageProps {
@@ -19,27 +18,31 @@ export const PlatformPage: React.FC<PlatformPageProps> = ({ onNavigate }) => {
   return (
     <div className="bg-white min-h-screen">
       {/* Header */}
-      <section className="bg-[#020B2D] text-white py-20 navy-grid-pattern">
+      <section className="bg-gradient-to-b from-[#FFFFFF] via-[#F4F8FC] to-[#EAF5FB] border-b border-[#DFE8EF] py-20 software-grid-light">
         <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
           <div className="lg:col-span-6 space-y-5">
-            <p className="text-sm font-medium text-[#12D9FF]">
+            <p className="text-sm font-semibold text-[#087EA4]">
               Platform Architecture, AI &amp; Governance
             </p>
-            <h1 className="text-3xl sm:text-5xl font-semibold tracking-tight leading-tight">
+            <h1 className="text-3xl sm:text-5xl font-semibold tracking-tight leading-tight text-[#020B2D]">
               Transparent engineering built for healthcare readiness.
             </h1>
-            <p className="text-base text-slate-300 leading-relaxed">
+            <p className="text-base text-[#536579] leading-relaxed">
               We clearly separate verified current prototype capabilities from planned production infrastructure, assistive AI features, and future compliance certifications.
             </p>
           </div>
           <div className="lg:col-span-6">
-            <div className="rounded-2xl overflow-hidden border border-white/15">
-              <SafeImage
-                src={MEDIA_ASSETS.architectureNetwork}
-                alt="Isometric architectural rendering of multi-branch hospital campus network"
-                className="w-full aspect-[16/10] object-cover"
-                fallbackTitle="Multi-Branch Architecture"
-              />
+            <div className="rounded-2xl overflow-hidden border border-[#DFE8EF] bg-white shadow-[0_20px_50px_-24px_rgba(2,11,45,0.22)]">
+              <div className="px-4 py-2.5 border-b border-[#DFE8EF] bg-[#F4F8FC] flex items-center justify-between">
+                <span className="text-xs font-semibold text-[#102746]">TAQVION HMS · Multi-Department Architecture</span>
+                <span className="text-[11px] font-mono text-[#087EA4]">Interactive Preview</span>
+              </div>
+              <div className="p-3">
+                <InteractivePreview
+                  kind="dashboard"
+                  title="TAQVION HMS Multi-Branch Overview"
+                />
+              </div>
             </div>
           </div>
         </div>
@@ -176,13 +179,36 @@ export const PlatformPage: React.FC<PlatformPageProps> = ({ onNavigate }) => {
             </ul>
           </div>
           <div className="lg:col-span-6">
-            <div className="rounded-2xl overflow-hidden border border-slate-200">
-              <SafeImage
-                src={MEDIA_ASSETS.patientMobile}
-                alt="Mobile device representing TAQVION HMS patient portal experience"
-                className="w-full aspect-[4/3] object-cover"
-                fallbackTitle="Patient Mobile Portal"
-              />
+            <div className="rounded-2xl border border-[#DFE8EF] bg-white p-6 shadow-[0_18px_42px_-24px_rgba(2,11,45,0.2)] space-y-4">
+              <div className="flex items-center justify-between border-b border-[#DFE8EF] pb-3">
+                <div className="flex items-center gap-2.5">
+                  <Smartphone className="w-4 h-4 text-[#087EA4]" />
+                  <span className="text-sm font-semibold text-[#020B2D]">Patient Portal Interface Concept</span>
+                </div>
+                <span className="text-[11px] font-mono text-[#536579]">Illustrative UI</span>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div className="p-4 rounded-xl bg-[#F4F8FC] border border-[#DFE8EF] space-y-1">
+                  <p className="text-[#536579] font-medium">Appointments</p>
+                  <p className="text-sm font-semibold text-[#020B2D]">Slot Booking &amp; Reminders</p>
+                  <p className="text-[#536579]">Structured queue visibility before visiting the clinic.</p>
+                </div>
+                <div className="p-4 rounded-xl bg-[#EAF5FB] border border-[#BBDCEB] space-y-1">
+                  <p className="text-[#087EA4] font-medium">Diagnostic Reports</p>
+                  <p className="text-sm font-semibold text-[#020B2D]">Released Lab Downloads</p>
+                  <p className="text-[#536579]">View finalized records released by authorized lab teams.</p>
+                </div>
+                <div className="p-4 rounded-xl bg-[#F4F8FC] border border-[#DFE8EF] space-y-1">
+                  <p className="text-[#536579] font-medium">Prescriptions</p>
+                  <p className="text-sm font-semibold text-[#020B2D]">Digital Visit Summary</p>
+                  <p className="text-[#536579]">Clear medication instructions and follow-up dates.</p>
+                </div>
+                <div className="p-4 rounded-xl bg-[#F4F8FC] border border-[#DFE8EF] space-y-1">
+                  <p className="text-[#536579] font-medium">Privacy &amp; Consent</p>
+                  <p className="text-sm font-semibold text-[#020B2D]">Access Preference Log</p>
+                  <p className="text-[#536579]">Patients review notices and manage communication choices.</p>
+                </div>
+              </div>
             </div>
           </div>
         </div>

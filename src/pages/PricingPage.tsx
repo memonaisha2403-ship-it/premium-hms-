@@ -1,5 +1,6 @@
 import React from 'react';
 import { PRICING_TIERS } from '../data/hmsData';
+import { PricingValueSection } from '../components/PricingValueSection';
 import { RouteKey } from '../components/Header';
 
 interface PricingPageProps {
@@ -9,19 +10,35 @@ interface PricingPageProps {
 export const PricingPage: React.FC<PricingPageProps> = ({ onNavigate }) => {
   return (
     <div className="bg-white min-h-screen">
-      <section className="bg-[#F5F7FA] border-b border-slate-200 py-16">
-        <div className="max-w-7xl mx-auto px-6">
-          <p className="text-sm font-medium text-[#007799]">Business &amp; Pricing</p>
-          <h1 className="mt-3 text-3xl sm:text-5xl font-semibold tracking-tight text-[#020B2D] max-w-3xl">
-            Tailored licensing structured around your hospital
+      <section className="bg-[#F4F8FC] border-b border-[#DFE8EF] py-16">
+        <div className="max-w-7xl mx-auto px-6 space-y-4">
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#087EA4]">
+            Project Pricing &amp; Implementation Value
+          </p>
+          <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-[#020B2D] max-w-4xl">
+            Starting from ₹1,50,000 onwards
           </h1>
-          <p className="mt-4 text-base text-slate-600 max-w-2xl leading-relaxed">
-            TAQVION HMS proposals are scoped transparently after reviewing facility size, required modules, integrations, and training needs. No arbitrary public price tags are published before scoping.
+          <p className="text-base text-[#536579] max-w-3xl leading-relaxed">
+            TAQVION HMS is positioned as specialized hospital management software. Final project pricing depends on hospital requirements, agreed implementation scope, and selected services — confirmed clearly in a written quotation.
           </p>
         </div>
       </section>
 
-      <section className="py-20 max-w-7xl mx-auto px-6">
+      <PricingValueSection onNavigate={onNavigate} />
+
+      <section className="py-20 max-w-7xl mx-auto px-6 space-y-8">
+        <div className="max-w-2xl">
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#087EA4]">
+            Implementation Profiles
+          </p>
+          <h2 className="mt-2 text-2xl sm:text-3xl font-bold text-[#020B2D]">
+            Typical deployment scopes tailored per hospital
+          </h2>
+          <p className="mt-2 text-sm text-[#536579]">
+            Exact inclusions, GST, hosting, training, migration, and support terms are confirmed in writing for every quotation.
+          </p>
+        </div>
+
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           {PRICING_TIERS.map((tier) => (
             <article
@@ -29,21 +46,21 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onNavigate }) => {
               className={`flex flex-col justify-between p-7 rounded-2xl border ${
                 tier.featured
                   ? 'bg-[#020B2D] text-white border-[#020B2D]'
-                  : 'bg-white text-[#020B2D] border-slate-200'
+                  : 'bg-white text-[#102746] border-[#DFE8EF]'
               }`}
             >
               <div>
                 <p
                   className={`text-xs font-medium ${
-                    tier.featured ? 'text-[#12D9FF]' : 'text-[#007799]'
+                    tier.featured ? 'text-[#12D9FF]' : 'text-[#087EA4]'
                   }`}
                 >
                   {tier.audience}
                 </p>
-                <h2 className="mt-2 text-2xl font-semibold">{tier.name}</h2>
+                <h3 className="mt-2 text-xl font-bold">{tier.name}</h3>
                 <p
                   className={`mt-3 text-sm leading-relaxed ${
-                    tier.featured ? 'text-slate-300' : 'text-slate-600'
+                    tier.featured ? 'text-[#EAF5FB]/80' : 'text-[#536579]'
                   }`}
                 >
                   {tier.summary}
@@ -51,22 +68,22 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onNavigate }) => {
 
                 <div
                   className={`mt-6 pt-5 border-t ${
-                    tier.featured ? 'border-white/15' : 'border-slate-100'
+                    tier.featured ? 'border-white/15' : 'border-[#DFE8EF]'
                   }`}
                 >
-                  <p className="text-lg font-semibold">Custom Proposal</p>
+                  <p className="text-base font-bold">Written Quotation</p>
                   <p
                     className={`mt-1 text-xs ${
-                      tier.featured ? 'text-slate-400' : 'text-slate-500'
+                      tier.featured ? 'text-[#EAF5FB]/65' : 'text-[#536579]'
                     }`}
                   >
-                    Scoped per hospital deployment
+                    Scoped from ₹1,50,000 onwards
                   </p>
                 </div>
 
                 <ul
                   className={`mt-6 space-y-2.5 text-sm ${
-                    tier.featured ? 'text-slate-200' : 'text-slate-700'
+                    tier.featured ? 'text-[#EAF5FB]/90' : 'text-[#536579]'
                   }`}
                 >
                   {tier.components.map((item) => (
@@ -81,43 +98,13 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onNavigate }) => {
                 className={`mt-8 w-full py-3 px-4 rounded-lg text-sm font-semibold transition-colors cursor-pointer ${
                   tier.featured
                     ? 'bg-[#12D9FF] text-[#020B2D] hover:bg-[#3CE1FF]'
-                    : 'bg-[#020B2D] text-white hover:bg-[#0A1B52]'
+                    : 'bg-[#020B2D] text-white hover:bg-[#102746]'
                 }`}
               >
-                Request Pricing
+                Request Quotation
               </button>
             </article>
           ))}
-        </div>
-
-        {/* Subscription Components Table */}
-        <div className="mt-20 space-y-6">
-          <div className="max-w-2xl">
-            <h2 className="text-2xl font-semibold text-[#020B2D]">
-              What shapes your subscription proposal
-            </h2>
-            <p className="mt-2 text-sm text-slate-600">
-              Every commercial quote is built directly from the operational scope your facility needs.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {[
-              ['Hospital Size', 'Active bed count, daily outpatient volume, and facility classification.'],
-              ['Branch Count', 'Single clinic vs. multi-hospital group with separate branch administration.'],
-              ['Number of Users', 'Active role seats across doctors, nursing, reception, lab, pharmacy, and billing.'],
-              ['Required Modules', 'Core OPD/EMR setup vs. full diagnostic, ward, OT, ICU, and analytics suites.'],
-              ['Implementation', 'Configuration, workflow mapping, and optional legacy data migration scoping.'],
-              ['Training', 'On-site or remote onboarding programs tailored per hospital role group.'],
-              ['Support', 'Standard support window vs. dedicated enterprise escalation channels.'],
-              ['Integrations', 'Optional diagnostic device, accounting, payment, or standards-based exports.'],
-            ].map(([title, desc]) => (
-              <div key={title} className="p-5 rounded-xl bg-[#F5F7FA] border border-slate-200">
-                <h3 className="text-sm font-semibold text-[#020B2D]">{title}</h3>
-                <p className="mt-1.5 text-xs text-slate-600 leading-relaxed">{desc}</p>
-              </div>
-            ))}
-          </div>
         </div>
       </section>
     </div>

@@ -13,21 +13,33 @@ import {
   updateDoc,
 } from 'firebase/firestore';
 import {
-  Eye,
+  ArrowLeftRight,
+  Clock,
+  FileCheck2,
   FileText,
   Globe,
   History,
   Image as ImageIcon,
+  IndianRupee,
   Layers,
+  LayoutDashboard,
   Lock,
   LogOut,
+  Megaphone,
   MessageSquare,
+  Monitor,
   Plus,
+  Scale,
   ShieldCheck,
   Trash2,
   Users,
+  Video,
 } from 'lucide-react';
-import { useCms } from '../lib/cmsContext';
+import {
+  AnnouncementRecord,
+  VideoItemRecord,
+  useCms,
+} from '../lib/cmsContext';
 import { db, handleFirestoreError, OperationType } from '../lib/firebase';
 import {
   LIMITS,
@@ -35,18 +47,44 @@ import {
   makeSlug,
   truncate,
 } from '../lib/validation';
-import { HMS_MODULES } from '../data/hmsData';
+import { HMS_MODULES, RegulationDefault, VERIFIED_CONTACT } from '../data/hmsData';
+import {
+  AnnouncementsTab,
+  ConfigSectionTab,
+  DashboardTab,
+  HeroMediaTab,
+  RegulationsTab,
+  VideosTab,
+} from '../components/admin/AdminExtraTabs';
 
 type AdminTab =
-  | 'leads'
-  | 'site'
+  | 'dashboard'
+  | 'hero'
+  | 'announcements'
   | 'modules'
+  | 'before-after'
+  | 'regulations'
+  | 'pricing'
+  | 'service-commitment'
+  | 'guarantee'
+  | 'videos'
+  | 'media'
+  | 'leads'
   | 'case-studies'
   | 'content'
   | 'testimonials'
-  | 'media'
+  | 'site'
   | 'access'
   | 'audit';
+
+type LeadStatus =
+  | 'new'
+  | 'contacted'
+  | 'scheduled'
+  | 'in_discussion'
+  | 'quotation_requested'
+  | 'closed'
+  | 'archived';
 
 interface LeadRow {
   id: string;
@@ -58,8 +96,9 @@ interface LeadRow {
   city: string;
   hospitalType: string;
   inquiryType: string;
-  status: 'new' | 'contacted' | 'scheduled' | 'closed';
+  status: LeadStatus;
   message?: string;
+  internalNote?: string;
 }
 
 interface AuditRow {
@@ -80,6 +119,29 @@ interface MediaRow {
   altText: string;
 }
 
+const MEDIA_CATEGORIES = [
+  'Hero',
+  'Dashboard',
+  'Reception',
+  'Doctor',
+  'Laboratory',
+  'Pharmacy',
+  'Billing',
+  'IPD',
+  'OT',
+  'Administration',
+  'Patient Portal',
+  'Before/After',
+  'Video Thumbnail',
+  'Logo',
+] as const;
+
+const inputCls =
+  'w-full px-3.5 py-2 text-sm rounded-lg border border-[#DFE8EF] bg-white text-[#020B2D] focus:outline-none focus:ring-2 focus:ring-[#087EA4]/30 focus:border-[#087EA4]';
+const labelCls = 'block text-xs font-semibold text-[#102746] mb-1';
+const btnPrimary =
+  'inline-flex items-center gap-1.5 px-5 py-2.5 rounded-lg bg-[#020B2D] text-white text-sm font-semibold hover:bg-[#102746] transition-colors disabled:opacity-50 cursor-pointer';
+
 export const AdminPage: React.FC = () => {
   const {
     user,
@@ -91,39 +153,41 @@ export const AdminPage: React.FC = () => {
     homepageContent,
     contactContent,
     seoContent,
+    pricingConfig,
+    beforeAfterConfig,
+    serviceCommitmentConfig,
+    guaranteeConfig,
     refreshPublicContent,
   } = useCms();
 
-  const [tab, setTab] = useState<AdminTab>('leads');
+  const [tab, setTab] = useState<AdminTab>('dashboard');
   const [notice, setNotice] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
   const [saving, setSaving] = useState(false);
 
-  // Leads
+  // Admin-loaded collections
   const [leads, setLeads] = useState<LeadRow[]>([]);
-  // Audit logs
+  const [leadFilter, setLeadFilter] = useState<'all' | LeadStatus>('all');
+  const [noteDrafts, setNoteDrafts] = useState<Record<string, string>>({});
   const [auditLogs, setAuditLogs] = useState<AuditRow[]>([]);
-  // Media library
   const [mediaAssets, setMediaAssets] = useState<MediaRow[]>([]);
+  const [mediaFilter, setMediaFilter] = useState('All');
+  const [adminAnnouncements, setAdminAnnouncements] = useState<AnnouncementRecord[]>([]);
+  const [adminRegulations, setAdminRegulations] = useState<RegulationDefault[]>([]);
+  const [adminVideos, setAdminVideos] = useState<VideoItemRecord[]>([]);
+
+  // Media library form
   const [mediaLabel, setMediaLabel] = useState('');
   const [mediaUrl, setMediaUrl] = useState('');
-  const [mediaCategory, setMediaCategory] = useState('Screenshot');
+  const [mediaCategory, setMediaCategory] = useState<string>('Dashboard');
   const [mediaAlt, setMediaAlt] = useState('');
 
-  // Site content editor
-  const [hpTitle, setHpTitle] = useState(homepageContent.title);
-  const [hpSubtitle, setHpSubtitle] = useState(homepageContent.subtitle || '');
-  const [hpPrimaryCta, setHpPrimaryCta] = useState(homepageContent.ctaPrimaryLabel || '');
-  const [hpSecondaryCta, setHpSecondaryCta] = useState(homepageContent.ctaSecondaryLabel || '');
-  const [hpLiveUrl, setHpLiveUrl] = useState(homepageContent.liveAppUrl || '');
-  const [hpStatus, setHpStatus] = useState<'draft' | 'published'>('published');
-  const [showPreview, setShowPreview] = useState(false);
-
-  const [cEmail, setCEmail] = useState(contactContent.contactEmail || '');
-  const [cPhone, setCPhone] = useState(contactContent.contactPhone || '');
-  const [cWhatsapp, setCWhatsapp] = useState(contactContent.whatsappNumber || '');
+  // Site contact & SEO editor
+  const [cEmail, setCEmail] = useState(contactContent.contactEmail || VERIFIED_CONTACT.email);
+  const [cPhone, setCPhone] = useState(contactContent.contactPhone || VERIFIED_CONTACT.phoneNumber);
+  const [cWhatsapp, setCWhatsapp] = useState(contactContent.whatsappNumber || VERIFIED_CONTACT.whatsappNumber);
   const [cAddress, setCAddress] = useState(contactContent.address || '');
-
+  const [cLiveUrl, setCLiveUrl] = useState(contactContent.liveAppUrl || homepageContent.liveAppUrl || '');
   const [seoTitle, setSeoTitle] = useState(seoContent.metaTitle || '');
   const [seoDesc, setSeoDesc] = useState(seoContent.metaDescription || '');
   const [seoKeywords, setSeoKeywords] = useState(seoContent.keywords || '');
@@ -133,6 +197,7 @@ export const AdminPage: React.FC = () => {
   const [modVisible, setModVisible] = useState(true);
   const [modAvailability, setModAvailability] = useState<'available_prototype' | 'planned_roadmap'>('available_prototype');
   const [modDesc, setModDesc] = useState(HMS_MODULES[0].shortDescription);
+  const [modWorkflow, setModWorkflow] = useState(HMS_MODULES[0].workflowSummary);
   const [modScreenshot, setModScreenshot] = useState('');
 
   // Case study form
@@ -171,6 +236,17 @@ export const AdminPage: React.FC = () => {
   const canEdit = adminRole === 'super_admin' || adminRole === 'editor';
   const isSuper = adminRole === 'super_admin';
 
+  useEffect(() => {
+    setCEmail(contactContent.contactEmail || VERIFIED_CONTACT.email);
+    setCPhone(contactContent.contactPhone || VERIFIED_CONTACT.phoneNumber);
+    setCWhatsapp(contactContent.whatsappNumber || VERIFIED_CONTACT.whatsappNumber);
+    setCAddress(contactContent.address || '');
+    setCLiveUrl(contactContent.liveAppUrl || homepageContent.liveAppUrl || '');
+    setSeoTitle(seoContent.metaTitle || '');
+    setSeoDesc(seoContent.metaDescription || '');
+    setSeoKeywords(seoContent.keywords || '');
+  }, [contactContent, seoContent, homepageContent.liveAppUrl]);
+
   const logAudit = useCallback(
     async (action: string, resourceType: string, resourceId: string, summary: string) => {
       if (!user || !user.email) return;
@@ -195,33 +271,73 @@ export const AdminPage: React.FC = () => {
     if (!isAdmin) return;
     try {
       const leadSnap = await getDocs(
-        query(collection(db, 'demo_requests'), orderBy('createdAt', 'desc'), limit(40))
+        query(collection(db, 'demo_requests'), orderBy('createdAt', 'desc'), limit(60))
       );
-      setLeads(
-        leadSnap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<LeadRow, 'id'>) }))
-      );
-    } catch (err) {
-      handleFirestoreError(err, OperationType.LIST, 'demo_requests');
+      const rows = leadSnap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<LeadRow, 'id'>) }));
+      setLeads(rows);
+      const nextNotes: Record<string, string> = {};
+      rows.forEach((r) => {
+        nextNotes[r.id] = r.internalNote || '';
+      });
+      setNoteDrafts(nextNotes);
+    } catch {
+      // Permission or empty
     }
 
     try {
       const auditSnap = await getDocs(
-        query(collection(db, 'audit_logs'), orderBy('createdAt', 'desc'), limit(40))
+        query(collection(db, 'audit_logs'), orderBy('createdAt', 'desc'), limit(50))
       );
       setAuditLogs(
         auditSnap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<AuditRow, 'id'>) }))
       );
     } catch {
-      // Ignore empty
+      // Empty
     }
 
     try {
-      const mediaSnap = await getDocs(query(collection(db, 'media_assets'), limit(40)));
+      const mediaSnap = await getDocs(query(collection(db, 'media_assets'), limit(80)));
       setMediaAssets(
         mediaSnap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<MediaRow, 'id'>) }))
       );
     } catch {
-      // Ignore empty
+      // Empty
+    }
+
+    try {
+      const annSnap = await getDocs(query(collection(db, 'announcements'), limit(40)));
+      const list = annSnap.docs.map((d) => ({
+        id: d.id,
+        ...(d.data() as Omit<AnnouncementRecord, 'id'>),
+      }));
+      list.sort((a, b) => (a.sortOrder ?? 99) - (b.sortOrder ?? 99));
+      setAdminAnnouncements(list);
+    } catch {
+      setAdminAnnouncements([]);
+    }
+
+    try {
+      const regSnap = await getDocs(query(collection(db, 'regulations'), limit(40)));
+      setAdminRegulations(
+        regSnap.docs.map((d) => ({
+          id: d.id,
+          ...(d.data() as Omit<RegulationDefault, 'id'>),
+        }))
+      );
+    } catch {
+      setAdminRegulations([]);
+    }
+
+    try {
+      const vidSnap = await getDocs(query(collection(db, 'video_items'), limit(40)));
+      const vids = vidSnap.docs.map((d) => ({
+        id: d.id,
+        ...(d.data() as Omit<VideoItemRecord, 'id'>),
+      }));
+      vids.sort((a, b) => (a.sortOrder ?? 99) - (b.sortOrder ?? 99));
+      setAdminVideos(vids);
+    } catch {
+      setAdminVideos([]);
     }
   }, [isAdmin]);
 
@@ -235,43 +351,48 @@ export const AdminPage: React.FC = () => {
     const found = HMS_MODULES.find((m) => m.id === selectedModId);
     if (found) {
       setModDesc(found.shortDescription);
+      setModWorkflow(found.workflowSummary);
       setModAvailability(found.availability);
+      setModScreenshot(found.screenshotUrl || '');
     }
   }, [selectedModId]);
 
   const showToast = (msg: string) => {
     setErrorMsg('');
     setNotice(msg);
-    setTimeout(() => setNotice(''), 4000);
+    setTimeout(() => setNotice(''), 4500);
   };
 
   if (!authReady) {
     return (
-      <div className="min-h-[70vh] flex items-center justify-center bg-[#F5F7FA] px-6">
-        <p className="text-sm text-slate-600">Checking authenticated session...</p>
+      <div className="min-h-[70vh] flex items-center justify-center bg-[#F4F8FC] px-6">
+        <p className="text-sm text-[#536579]">Checking authenticated session...</p>
       </div>
     );
   }
 
   if (!user) {
     return (
-      <div className="min-h-[75vh] flex items-center justify-center bg-[#F5F7FA] px-6 py-16">
-        <div className="max-w-md w-full bg-white border border-slate-200 rounded-2xl p-8 space-y-6">
+      <div className="min-h-[75vh] flex items-center justify-center bg-[#F4F8FC] px-6 py-16">
+        <div className="max-w-md w-full bg-white border border-[#DFE8EF] rounded-2xl p-8 space-y-6 shadow-[0_18px_40px_-24px_rgba(2,11,45,0.2)]">
           <img
             src="/assets/aistudio/logo_9b419a5f.jpeg"
             alt="TAQVION logo"
-            className="w-12 h-12 rounded-xl object-cover border border-slate-200"
+            className="w-12 h-12 rounded-xl object-cover border border-[#DFE8EF]"
           />
           <div>
-            <h1 className="text-2xl font-semibold text-[#020B2D]">Admin CMS Login</h1>
-            <p className="mt-2 text-sm text-slate-600 leading-relaxed">
-              Sign in with an authorized Google account to manage TAQVION HMS website content, screenshots, case studies, SEO metadata, leads, and audit logs. No administrator credentials are stored in frontend code.
+            <p className="text-xs font-semibold uppercase tracking-wider text-[#087EA4]">
+              Founder Admin Panel
+            </p>
+            <h1 className="mt-1 text-2xl font-semibold text-[#020B2D]">Admin CMS Login</h1>
+            <p className="mt-2 text-sm text-[#536579] leading-relaxed">
+              Sign in with an authorized Google account to manage TAQVION HMS content, screenshots, announcement strip, regulations, pricing, enquiries, and audit logs.
             </p>
           </div>
           <button
             type="button"
             onClick={() => void signInWithGoogle()}
-            className="w-full py-3 px-4 rounded-lg bg-[#020B2D] text-white text-sm font-semibold hover:bg-[#0A1B52] transition-colors cursor-pointer"
+            className="w-full py-3 px-4 rounded-lg bg-[#020B2D] text-white text-sm font-semibold hover:bg-[#102746] transition-colors cursor-pointer"
           >
             Continue with Google
           </button>
@@ -282,19 +403,19 @@ export const AdminPage: React.FC = () => {
 
   if (!isAdmin) {
     return (
-      <div className="min-h-[75vh] flex items-center justify-center bg-[#F5F7FA] px-6 py-16">
-        <div className="max-w-md w-full bg-white border border-slate-200 rounded-2xl p-8 space-y-5">
-          <ShieldCheck className="w-8 h-8 text-slate-500" />
+      <div className="min-h-[75vh] flex items-center justify-center bg-[#F4F8FC] px-6 py-16">
+        <div className="max-w-md w-full bg-white border border-[#DFE8EF] rounded-2xl p-8 space-y-5">
+          <ShieldCheck className="w-8 h-8 text-[#087EA4]" />
           <h1 className="text-xl font-semibold text-[#020B2D]">Authorization required</h1>
-          <p className="text-sm text-slate-600 leading-relaxed">
+          <p className="text-sm text-[#536579] leading-relaxed">
             Signed in as <strong>{user.email}</strong>, which is not currently registered as a CMS administrator or has an unverified email. Ask a Super Admin to add your UID (
-            <code className="font-mono text-xs bg-slate-100 px-1 py-0.5 rounded">{user.uid}</code>
-            ) under Roles &amp; Permissions.
+            <code className="font-mono text-xs bg-[#F4F8FC] px-1 py-0.5 rounded border border-[#DFE8EF]">{user.uid}</code>
+            ) under Admin Access.
           </p>
           <button
             type="button"
             onClick={() => void signOutUser()}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-slate-300 text-sm font-medium text-[#020B2D] hover:bg-slate-50 cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-[#DFE8EF] text-sm font-medium text-[#020B2D] hover:bg-[#F4F8FC] cursor-pointer"
           >
             <LogOut className="w-4 h-4" />
             Sign out
@@ -304,33 +425,27 @@ export const AdminPage: React.FC = () => {
     );
   }
 
-  const updateLeadStatus = async (id: string, status: LeadRow['status']) => {
+  const updateLead = async (id: string, status: LeadStatus, internalNote: string) => {
     try {
-      await updateDoc(doc(db, 'demo_requests', id), { status });
-      setLeads((prev) => prev.map((l) => (l.id === id ? { ...l, status } : l)));
-      await logAudit('update_status', 'demo_requests', id, `Updated lead status to ${status}`);
-      showToast('Lead status updated.');
+      await updateDoc(doc(db, 'demo_requests', id), {
+        status,
+        internalNote: truncate(internalNote, 1000),
+      });
+      setLeads((prev) =>
+        prev.map((l) => (l.id === id ? { ...l, status, internalNote: truncate(internalNote, 1000) } : l))
+      );
+      await logAudit('update_status', 'demo_requests', id, `Updated enquiry status to ${status}`);
+      showToast('Enquiry saved.');
     } catch (err) {
-      setErrorMsg('Unable to update lead status.');
+      setErrorMsg('Unable to update enquiry. Deploy updated firestore.rules if new statuses are rejected.');
       handleFirestoreError(err, OperationType.UPDATE, `demo_requests/${id}`);
     }
   };
 
-  const saveSiteSection = async () => {
+  const saveSiteAndSeo = async () => {
     if (!canEdit) return setErrorMsg('Editor or Super Admin role required.');
     setSaving(true);
     try {
-      await setDoc(doc(db, 'site_content', 'homepage'), {
-        title: truncate(hpTitle || homepageContent.title, LIMITS.TITLE_MAX),
-        subtitle: truncate(hpSubtitle, LIMITS.SUBTITLE_MAX),
-        ctaPrimaryLabel: truncate(hpPrimaryCta, LIMITS.CTA_MAX),
-        ctaSecondaryLabel: truncate(hpSecondaryCta, LIMITS.CTA_MAX),
-        liveAppUrl: truncate(hpLiveUrl, 300),
-        status: hpStatus,
-        updatedBy: user.uid,
-        updatedAt: serverTimestamp(),
-      });
-
       await setDoc(doc(db, 'site_content', 'contact'), {
         title: contactContent.title,
         subtitle: contactContent.subtitle || '',
@@ -338,7 +453,7 @@ export const AdminPage: React.FC = () => {
         contactPhone: truncate(cPhone, 40),
         whatsappNumber: truncate(cWhatsapp, 40),
         address: truncate(cAddress, 300),
-        liveAppUrl: truncate(hpLiveUrl, 300),
+        liveAppUrl: truncate(cLiveUrl, 300),
         status: 'published',
         updatedBy: user.uid,
         updatedAt: serverTimestamp(),
@@ -356,11 +471,11 @@ export const AdminPage: React.FC = () => {
         updatedAt: serverTimestamp(),
       });
 
-      await logAudit('upsert', 'site_content', 'global', `Saved homepage (${hpStatus}), contact, and SEO settings.`);
+      await logAudit('upsert', 'site_content', 'contact_seo', 'Updated contact details and SEO metadata.');
       await refreshPublicContent();
-      showToast('Site content, contact details, and SEO metadata saved.');
+      showToast('Contact details and SEO metadata saved.');
     } catch (err) {
-      setErrorMsg('Failed to save site content.');
+      setErrorMsg('Failed to save contact & SEO settings.');
       handleFirestoreError(err, OperationType.WRITE, 'site_content');
     } finally {
       setSaving(false);
@@ -370,7 +485,7 @@ export const AdminPage: React.FC = () => {
   const saveModuleOverride = async () => {
     if (!canEdit) return setErrorMsg('Editor or Super Admin role required.');
     if (!isValidHttpsOrAssetUrl(modScreenshot)) {
-      return setErrorMsg('Screenshot URL must start with https:// or /src/assets/.');
+      return setErrorMsg('Screenshot URL must start with https://, /src/assets/, or /assets/.');
     }
     const base = HMS_MODULES.find((m) => m.id === selectedModId);
     if (!base) return;
@@ -383,16 +498,16 @@ export const AdminPage: React.FC = () => {
         visible: modVisible,
         shortDescription: truncate(modDesc, 400),
         screenshotUrl: truncate(modScreenshot, 500),
-        workflowSummary: truncate(base.workflowSummary, 800),
+        workflowSummary: truncate(modWorkflow, 800),
         sortOrder: base.index,
         updatedBy: user.uid,
         updatedAt: serverTimestamp(),
       });
-      await logAudit('update', 'modules', base.id, `Updated module ${base.name} (visible=${modVisible})`);
+      await logAudit('update', 'modules', base.id, `Updated panel ${base.name} (visible=${modVisible})`);
       await refreshPublicContent();
-      showToast(`Saved module configuration for ${base.name}.`);
+      showToast(`Saved panel configuration for ${base.name}.`);
     } catch (err) {
-      setErrorMsg('Could not save module override.');
+      setErrorMsg('Could not save panel override.');
       handleFirestoreError(err, OperationType.WRITE, `modules/${base.id}`);
     } finally {
       setSaving(false);
@@ -403,7 +518,7 @@ export const AdminPage: React.FC = () => {
     e.preventDefault();
     if (!canEdit) return setErrorMsg('Editor or Super Admin role required.');
     if (csHospital.trim().length < 2 || csBefore.trim().length < 10 || csImplemented.trim().length < 10) {
-      return setErrorMsg('Please complete hospital name, before workflow, and implemented workflows (min 10 chars).');
+      return setErrorMsg('Complete hospital name, before workflow, and implemented workflows (min 10 chars).');
     }
     setSaving(true);
     try {
@@ -525,7 +640,7 @@ export const AdminPage: React.FC = () => {
     e.preventDefault();
     if (!canEdit) return;
     if (!isValidHttpsOrAssetUrl(mediaUrl) || !mediaUrl.trim()) {
-      return setErrorMsg('Provide a valid https:// or /src/assets/ URL.');
+      return setErrorMsg('Provide a valid https://, /src/assets/, or /assets/ URL.');
     }
     setSaving(true);
     try {
@@ -589,69 +704,129 @@ export const AdminPage: React.FC = () => {
     }
   };
 
-  const NAV_ITEMS: { id: AdminTab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
-    { id: 'leads', label: 'Leads & Demos', icon: MessageSquare },
-    { id: 'site', label: 'Site & SEO', icon: Globe },
-    { id: 'modules', label: 'Modules (30)', icon: Layers },
-    { id: 'case-studies', label: 'Case Studies', icon: ShieldCheck },
-    { id: 'content', label: 'Blog & FAQs', icon: FileText },
-    { id: 'testimonials', label: 'Testimonials', icon: Users },
-    { id: 'media', label: 'Media Library', icon: ImageIcon },
-    { id: 'access', label: 'Role Permissions', icon: Lock },
-    { id: 'audit', label: 'Audit Logs', icon: History },
+  const NAV_GROUPS: {
+    label: string;
+    items: { id: AdminTab; label: string; icon: React.ComponentType<{ className?: string }> }[];
+  }[] = [
+    {
+      label: 'Overview',
+      items: [
+        { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
+        { id: 'leads', label: 'Enquiries CRM', icon: MessageSquare },
+      ],
+    },
+    {
+      label: 'Website Builder',
+      items: [
+        { id: 'hero', label: 'Hero & Screenshots', icon: Monitor },
+        { id: 'announcements', label: 'Announcement Strip', icon: Megaphone },
+        { id: 'modules', label: 'HMS Panels (30)', icon: Layers },
+        { id: 'before-after', label: 'Before / After', icon: ArrowLeftRight },
+        { id: 'videos', label: 'Videos', icon: Video },
+        { id: 'media', label: 'Media Library', icon: ImageIcon },
+      ],
+    },
+    {
+      label: 'Commercial & Policy',
+      items: [
+        { id: 'pricing', label: 'Pricing & Value', icon: IndianRupee },
+        { id: 'service-commitment', label: '6-Hr Commitment', icon: Clock },
+        { id: 'guarantee', label: 'Commitment Terms', icon: FileCheck2 },
+        { id: 'regulations', label: 'Regulations', icon: Scale },
+      ],
+    },
+    {
+      label: 'Content & System',
+      items: [
+        { id: 'case-studies', label: 'Case Studies', icon: ShieldCheck },
+        { id: 'content', label: 'Blog & FAQs', icon: FileText },
+        { id: 'testimonials', label: 'Testimonials', icon: Users },
+        { id: 'site', label: 'Contact & SEO', icon: Globe },
+        { id: 'access', label: 'Admin Access', icon: Lock },
+        { id: 'audit', label: 'Audit History', icon: History },
+      ],
+    },
   ];
 
+  const sharedProps = {
+    userUid: user.uid,
+    canEdit,
+    isSuper,
+    saving,
+    setSaving,
+    showToast,
+    setErrorMsg,
+    logAudit,
+    refreshPublicContent,
+    reloadAdminData: loadAdminData,
+  };
+
+  const filteredLeads = leadFilter === 'all' ? leads : leads.filter((l) => l.status === leadFilter);
+  const filteredMedia = mediaFilter === 'All' ? mediaAssets : mediaAssets.filter((m) => m.category === mediaFilter);
+
   return (
-    <div className="min-h-screen bg-[#F5F7FA]">
-      <div className="max-w-7xl mx-auto px-6 py-10 grid grid-cols-1 lg:grid-cols-12 gap-8">
+    <div className="min-h-screen bg-[#F4F8FC]">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 py-8 grid grid-cols-1 lg:grid-cols-12 gap-7">
         {/* Sidebar */}
         <aside className="lg:col-span-3 space-y-4">
-          <div className="bg-white border border-slate-200 rounded-2xl p-5 space-y-3">
-            <div>
-              <p className="text-xs font-medium text-[#007799]">
-                Role: {adminRole}
-              </p>
-              <p className="mt-0.5 text-sm font-semibold text-[#020B2D] truncate">
-                {user.email}
-              </p>
+          <div className="bg-[#020B2D] text-white rounded-2xl p-5 space-y-3">
+            <div className="flex items-center gap-3">
+              <img
+                src="/assets/aistudio/logo_9b419a5f.jpeg"
+                alt="TAQVION logo"
+                className="w-9 h-9 rounded-lg object-cover border border-white/20"
+              />
+              <div className="min-w-0">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#12D9FF]">
+                  {adminRole?.replace('_', ' ')}
+                </p>
+                <p className="text-sm font-semibold truncate">{user.email}</p>
+              </div>
             </div>
             <button
               type="button"
               onClick={() => void signOutUser()}
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 hover:text-[#020B2D] cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-300 hover:text-white cursor-pointer"
             >
               <LogOut className="w-3.5 h-3.5" />
               Sign out
             </button>
           </div>
 
-          <nav className="bg-white border border-slate-200 rounded-2xl p-2 space-y-1">
-            {NAV_ITEMS.map((item) => {
-              const Icon = item.icon;
-              const active = tab === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setTab(item.id)}
-                  className={`w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors cursor-pointer ${
-                    active
-                      ? 'bg-[#020B2D] text-white'
-                      : 'text-slate-600 hover:bg-slate-50 hover:text-[#020B2D]'
-                  }`}
-                >
-                  <Icon className="w-4 h-4 shrink-0" />
-                  <span className="truncate">{item.label}</span>
-                </button>
-              );
-            })}
+          <nav className="bg-white border border-[#DFE8EF] rounded-2xl p-3 space-y-4">
+            {NAV_GROUPS.map((group) => (
+              <div key={group.label} className="space-y-1">
+                <p className="px-3 text-[11px] font-semibold uppercase tracking-wider text-[#536579]">
+                  {group.label}
+                </p>
+                {group.items.map((item) => {
+                  const Icon = item.icon;
+                  const active = tab === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => setTab(item.id)}
+                      className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors cursor-pointer ${
+                        active
+                          ? 'bg-[#EAF5FB] text-[#087EA4] font-semibold'
+                          : 'text-[#536579] hover:bg-[#F4F8FC] hover:text-[#020B2D]'
+                      }`}
+                    >
+                      <Icon className="w-4 h-4 shrink-0" />
+                      <span className="truncate">{item.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            ))}
           </nav>
         </aside>
 
         {/* Main Workspace */}
         <main className="lg:col-span-9 space-y-6">
           {notice && (
-            <div className="px-4 py-3 rounded-xl bg-[#E8FCFF] border border-[#12D9FF] text-sm text-[#020B2D]">
+            <div className="px-4 py-3 rounded-xl bg-[#EAF5FB] border border-[#087EA4]/40 text-sm font-medium text-[#020B2D]">
               {notice}
             </div>
           )}
@@ -661,319 +836,247 @@ export const AdminPage: React.FC = () => {
             </div>
           )}
 
-          {/* Tab: Leads */}
+          {tab === 'dashboard' && (
+            <DashboardTab
+              leadsCount={leads.length}
+              newLeadsCount={leads.filter((l) => l.status === 'new').length}
+              mediaCount={mediaAssets.length}
+              auditCount={auditLogs.length}
+              recentAudit={auditLogs}
+              onGoToTab={(target) => setTab(target as AdminTab)}
+            />
+          )}
+
+          {tab === 'hero' && <HeroMediaTab {...sharedProps} />}
+
+          {tab === 'announcements' && <AnnouncementsTab {...sharedProps} rows={adminAnnouncements} />}
+
+          {tab === 'before-after' && (
+            <ConfigSectionTab
+              {...sharedProps}
+              configKey="before_after"
+              heading="Before / After Workflow Comparison"
+              description="Edit the illustrative comparison points and optional software screenshots shown on the homepage."
+              config={beforeAfterConfig}
+              showItems
+              itemsLabel="Before HMS Points (one per line)"
+              showSecondaryItems
+              secondaryItemsLabel="After TAQVION HMS Points (one per line)"
+              showMediaUrls
+            />
+          )}
+
+          {tab === 'pricing' && (
+            <ConfigSectionTab
+              {...sharedProps}
+              configKey="pricing"
+              heading="Pricing & Value Positioning"
+              description="Manage the starting project price label and quotation scope note. Never claim unconfirmed inclusions."
+              config={pricingConfig}
+              showAccentLabel
+              accentPlaceholder="₹1,50,000"
+            />
+          )}
+
+          {tab === 'service-commitment' && (
+            <ConfigSectionTab
+              {...sharedProps}
+              configKey="service_commitment"
+              heading="Six-Hour Service Commitment"
+              description="Publish only after the Founder confirms exact service hours, weekends, holidays, and request scope."
+              config={serviceCommitmentConfig}
+              showAccentLabel
+              accentPlaceholder="Within 6 Hours*"
+              draftWarning="Keep this section set to Draft (Hidden) until applicable business hours, excluded holidays, and whether the SLA applies to enquiries vs active support are formally approved."
+            />
+          )}
+
+          {tab === 'guarantee' && (
+            <ConfigSectionTab
+              {...sharedProps}
+              configKey="guarantee"
+              heading="Commitment & Terms"
+              description="Define written project commitments without undefined 100% guarantees or lifetime support claims."
+              config={guaranteeConfig}
+              showItems
+              itemsLabel="Written Commitment Items (one per line)"
+            />
+          )}
+
+          {tab === 'regulations' && <RegulationsTab {...sharedProps} rows={adminRegulations} />}
+
+          {tab === 'videos' && <VideosTab {...sharedProps} rows={adminVideos} />}
+
+          {/* Tab: Leads CRM */}
           {tab === 'leads' && (
-            <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden">
-              <div className="p-6 border-b border-slate-100 flex items-center justify-between">
+            <div className="bg-white border border-[#DFE8EF] rounded-2xl overflow-hidden">
+              <div className="p-6 border-b border-[#DFE8EF] flex flex-wrap items-center justify-between gap-4">
                 <div>
-                  <h1 className="text-xl font-semibold text-[#020B2D]">Demo Requests &amp; Inquiries</h1>
-                  <p className="text-xs text-slate-500 mt-1">
+                  <h1 className="text-xl font-semibold text-[#020B2D]">Enquiries &amp; Demo CRM</h1>
+                  <p className="text-xs text-[#536579] mt-1">
                     PII-protected lead registry accessible strictly to verified administrators.
                   </p>
                 </div>
-                <span className="text-xs font-mono tabular-nums text-slate-500">
-                  {leads.length} records
-                </span>
+                <select
+                  value={leadFilter}
+                  onChange={(e) => setLeadFilter(e.target.value as 'all' | LeadStatus)}
+                  className="px-3 py-1.5 text-xs rounded-lg border border-[#DFE8EF] bg-white"
+                >
+                  <option value="all">All ({leads.length})</option>
+                  <option value="new">New</option>
+                  <option value="contacted">Contacted</option>
+                  <option value="scheduled">Scheduled</option>
+                  <option value="in_discussion">In Discussion</option>
+                  <option value="quotation_requested">Quotation Requested</option>
+                  <option value="closed">Closed</option>
+                  <option value="archived">Archived</option>
+                </select>
               </div>
-              {leads.length === 0 ? (
-                <div className="p-10 text-center text-sm text-slate-500">
-                  No demo requests submitted yet.
+              {filteredLeads.length === 0 ? (
+                <div className="p-10 text-center text-sm text-[#536579]">
+                  No enquiries matching this filter.
                 </div>
               ) : (
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left border-collapse text-sm min-w-[680px]">
-                    <thead>
-                      <tr className="border-b border-slate-200 bg-[#F5F7FA] text-xs font-semibold text-slate-600">
-                        <th className="py-3 px-5">Hospital / Org</th>
-                        <th className="py-3 px-5">Contact</th>
-                        <th className="py-3 px-5">Type</th>
-                        <th className="py-3 px-5">City</th>
-                        <th className="py-3 px-5">Status</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-100">
-                      {leads.map((row) => (
-                        <tr key={row.id} className="hover:bg-slate-50">
-                          <td className="py-3.5 px-5 font-medium text-[#020B2D]">{row.hospitalName}</td>
-                          <td className="py-3.5 px-5 text-slate-600">
-                            <div>{row.contactPerson}</div>
-                            <div className="text-xs text-slate-400">{row.email} · {row.phone}</div>
-                          </td>
-                          <td className="py-3.5 px-5 text-slate-600 capitalize">{row.inquiryType}</td>
-                          <td className="py-3.5 px-5 text-slate-600">{row.city}</td>
-                          <td className="py-3.5 px-5">
-                            <select
-                              value={row.status}
-                              onChange={(e) =>
-                                void updateLeadStatus(row.id, e.target.value as LeadRow['status'])
-                              }
-                              className="px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 bg-white"
-                            >
-                              <option value="new">New</option>
-                              <option value="contacted">Contacted</option>
-                              <option value="scheduled">Scheduled</option>
-                              <option value="closed">Closed</option>
-                            </select>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                <div className="divide-y divide-[#DFE8EF]">
+                  {filteredLeads.map((row) => (
+                    <div key={row.id} className="p-5 space-y-3 hover:bg-[#F4F8FC]/60">
+                      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                        <div className="space-y-0.5">
+                          <p className="font-semibold text-[#020B2D]">{row.hospitalName}</p>
+                          <p className="text-xs text-[#536579]">
+                            {row.contactPerson} ({row.designation}) · {row.email} · {row.phone}
+                          </p>
+                          <p className="text-xs text-[#536579]">
+                            {row.city} · {row.hospitalType} · <span className="capitalize">{row.inquiryType}</span>
+                          </p>
+                          {row.message && (
+                            <p className="text-xs text-[#102746] pt-1">{row.message}</p>
+                          )}
+                        </div>
+                        <select
+                          value={row.status}
+                          onChange={(e) =>
+                            void updateLead(row.id, e.target.value as LeadStatus, noteDrafts[row.id] ?? row.internalNote ?? '')
+                          }
+                          className="px-2.5 py-1.5 text-xs rounded-lg border border-[#DFE8EF] bg-white shrink-0"
+                        >
+                          <option value="new">New</option>
+                          <option value="contacted">Contacted</option>
+                          <option value="scheduled">Scheduled</option>
+                          <option value="in_discussion">In Discussion</option>
+                          <option value="quotation_requested">Quotation Requested</option>
+                          <option value="closed">Closed</option>
+                          <option value="archived">Archived</option>
+                        </select>
+                      </div>
+                      <div className="flex flex-col sm:flex-row gap-2">
+                        <input
+                          value={noteDrafts[row.id] ?? ''}
+                          onChange={(e) =>
+                            setNoteDrafts((prev) => ({ ...prev, [row.id]: e.target.value }))
+                          }
+                          placeholder="Internal follow-up note..."
+                          className="flex-1 px-3 py-1.5 text-xs rounded-lg border border-[#DFE8EF] bg-white"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => void updateLead(row.id, row.status, noteDrafts[row.id] ?? '')}
+                          className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-[#EAF5FB] text-[#087EA4] hover:bg-[#d7edf8] cursor-pointer shrink-0"
+                        >
+                          Save Note
+                        </button>
+                      </div>
+                    </div>
+                  ))}
                 </div>
               )}
-            </div>
-          )}
-
-          {/* Tab: Site & SEO */}
-          {tab === 'site' && (
-            <div className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 space-y-6">
-              <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4">
-                <div>
-                  <h1 className="text-xl font-semibold text-[#020B2D]">Homepage, Contact &amp; SEO</h1>
-                  <p className="text-xs text-slate-500 mt-1">Preview drafts before publishing live.</p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setShowPreview((p) => !p)}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-lg border border-slate-300 text-[#020B2D] cursor-pointer"
-                >
-                  <Eye className="w-3.5 h-3.5" />
-                  {showPreview ? 'Hide Preview' : 'Preview Before Publishing'}
-                </button>
-              </div>
-
-              {showPreview && (
-                <div className="p-6 rounded-xl bg-[#020B2D] text-white space-y-2">
-                  <p className="text-xs text-[#12D9FF]">Live Hero Preview ({hpStatus})</p>
-                  <h2 className="text-2xl font-semibold">{hpTitle}</h2>
-                  <p className="text-sm text-slate-300">{hpSubtitle}</p>
-                </div>
-              )}
-
-              <div className="grid grid-cols-1 gap-4">
-                <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">Hero Headline</label>
-                  <input value={hpTitle} onChange={(e) => setHpTitle(e.target.value)} className="w-full px-3.5 py-2 text-sm rounded-lg border border-slate-300" />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">Hero Subheading</label>
-                  <textarea rows={2} value={hpSubtitle} onChange={(e) => setHpSubtitle(e.target.value)} className="w-full px-3.5 py-2 text-sm rounded-lg border border-slate-300" />
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  <div>
-                    <label className="block text-xs font-medium text-slate-700 mb-1">Primary CTA</label>
-                    <input value={hpPrimaryCta} onChange={(e) => setHpPrimaryCta(e.target.value)} className="w-full px-3.5 py-2 text-sm rounded-lg border border-slate-300" />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-medium text-slate-700 mb-1">Secondary CTA</label>
-                    <input value={hpSecondaryCta} onChange={(e) => setHpSecondaryCta(e.target.value)} className="w-full px-3.5 py-2 text-sm rounded-lg border border-slate-300" />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-medium text-slate-700 mb-1">Publish Status</label>
-                    <select value={hpStatus} onChange={(e) => setHpStatus(e.target.value as 'draft' | 'published')} className="w-full px-3.5 py-2 text-sm rounded-lg border border-slate-300 bg-white">
-                      <option value="published">Published</option>
-                      <option value="draft">Draft</option>
-                    </select>
-                  </div>
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">Live HMS Product URL</label>
-                  <input value={hpLiveUrl} onChange={(e) => setHpLiveUrl(e.target.value)} className="w-full px-3.5 py-2 text-sm rounded-lg border border-slate-300" />
-                </div>
-              </div>
-
-              <div className="pt-4 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">Company Email</label>
-                  <input value={cEmail} onChange={(e) => setCEmail(e.target.value)} className="w-full px-3.5 py-2 text-sm rounded-lg border border-slate-300" />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">Phone</label>
-                  <input value={cPhone} onChange={(e) => setCPhone(e.target.value)} className="w-full px-3.5 py-2 text-sm rounded-lg border border-slate-300" />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">WhatsApp Number</label>
-                  <input value={cWhatsapp} onChange={(e) => setCWhatsapp(e.target.value)} placeholder="+91..." className="w-full px-3.5 py-2 text-sm rounded-lg border border-slate-300" />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">Address / Label</label>
-                  <input value={cAddress} onChange={(e) => setCAddress(e.target.value)} className="w-full px-3.5 py-2 text-sm rounded-lg border border-slate-300" />
-                </div>
-              </div>
-
-              <div className="pt-4 border-t border-slate-100 space-y-3">
-                <h2 className="text-sm font-semibold text-[#020B2D]">SEO Metadata</h2>
-                <input value={seoTitle} onChange={(e) => setSeoTitle(e.target.value)} placeholder="Meta Title" className="w-full px-3.5 py-2 text-sm rounded-lg border border-slate-300" />
-                <textarea rows={2} value={seoDesc} onChange={(e) => setSeoDesc(e.target.value)} placeholder="Meta Description" className="w-full px-3.5 py-2 text-sm rounded-lg border border-slate-300" />
-                <input value={seoKeywords} onChange={(e) => setSeoKeywords(e.target.value)} placeholder="Keywords" className="w-full px-3.5 py-2 text-sm rounded-lg border border-slate-300" />
-              </div>
-
-              <button
-                type="button"
-                disabled={saving || !canEdit}
-                onClick={() => void saveSiteSection()}
-                className="px-6 py-2.5 rounded-lg bg-[#020B2D] text-white text-sm font-semibold disabled:opacity-50 cursor-pointer"
-              >
-                {saving ? 'Saving...' : 'Save Site & SEO Settings'}
-              </button>
             </div>
           )}
 
           {/* Tab: Modules */}
           {tab === 'modules' && (
-            <div className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 space-y-5">
-              <h1 className="text-xl font-semibold text-[#020B2D]">Module Visibility &amp; Screenshots</h1>
+            <div className="bg-white border border-[#DFE8EF] rounded-2xl p-6 sm:p-8 space-y-5">
+              <h1 className="text-xl font-semibold text-[#020B2D]">HMS Panels &amp; Screenshot Overrides</h1>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">Select Module</label>
-                  <select value={selectedModId} onChange={(e) => setSelectedModId(e.target.value)} className="w-full px-3.5 py-2 text-sm rounded-lg border border-slate-300 bg-white">
+                  <label className={labelCls}>Select Panel</label>
+                  <select value={selectedModId} onChange={(e) => setSelectedModId(e.target.value)} className={inputCls}>
                     {HMS_MODULES.map((m) => (
                       <option key={m.id} value={m.id}>{m.index}. {m.name}</option>
                     ))}
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">Availability Classification</label>
-                  <select value={modAvailability} onChange={(e) => setModAvailability(e.target.value as 'available_prototype' | 'planned_roadmap')} className="w-full px-3.5 py-2 text-sm rounded-lg border border-slate-300 bg-white">
+                  <label className={labelCls}>Availability Classification</label>
+                  <select value={modAvailability} onChange={(e) => setModAvailability(e.target.value as 'available_prototype' | 'planned_roadmap')} className={inputCls}>
                     <option value="available_prototype">Prototype Available</option>
                     <option value="planned_roadmap">Planned Roadmap</option>
                   </select>
                 </div>
               </div>
-              <label className="flex items-center gap-2 text-sm text-[#020B2D]">
+              <label className="flex items-center gap-2 text-sm text-[#020B2D] font-medium">
                 <input type="checkbox" checked={modVisible} onChange={(e) => setModVisible(e.target.checked)} className="w-4 h-4 accent-[#020B2D]" />
-                Visible on public Modules Explorer
+                Visible on public Panel Showcase
               </label>
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">Short Description</label>
-                <textarea rows={2} value={modDesc} onChange={(e) => setModDesc(e.target.value)} className="w-full px-3.5 py-2 text-sm rounded-lg border border-slate-300" />
+                <label className={labelCls}>Short Description</label>
+                <textarea rows={2} value={modDesc} onChange={(e) => setModDesc(e.target.value)} className={inputCls} />
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">Genuine Product Screenshot URL (https://)</label>
-                <input value={modScreenshot} onChange={(e) => setModScreenshot(e.target.value)} placeholder="https://..." className="w-full px-3.5 py-2 text-sm rounded-lg border border-slate-300" />
+                <label className={labelCls}>Workflow Summary</label>
+                <textarea rows={2} value={modWorkflow} onChange={(e) => setModWorkflow(e.target.value)} className={inputCls} />
               </div>
-              <button
-                type="button"
-                disabled={saving || !canEdit}
-                onClick={() => void saveModuleOverride()}
-                className="px-6 py-2.5 rounded-lg bg-[#020B2D] text-white text-sm font-semibold disabled:opacity-50 cursor-pointer"
-              >
-                Save Module Override
+              <div>
+                <label className={labelCls}>Genuine Panel Screenshot URL (https:// or /assets/...)</label>
+                <input value={modScreenshot} onChange={(e) => setModScreenshot(e.target.value)} placeholder="https://..." className={inputCls} />
+              </div>
+              <button type="button" disabled={saving || !canEdit} onClick={() => void saveModuleOverride()} className={btnPrimary}>
+                Save Panel Override
               </button>
             </div>
-          )}
-
-          {/* Tab: Case Studies */}
-          {tab === 'case-studies' && (
-            <form onSubmit={saveCaseStudy} className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 space-y-4">
-              <h1 className="text-xl font-semibold text-[#020B2D]">Publish Verified Case Study</h1>
-              <p className="text-xs text-slate-500">Only submit verified, authorized hospital implementations.</p>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <input required placeholder="Hospital Name" value={csHospital} onChange={(e) => setCsHospital(e.target.value)} className="px-3.5 py-2 text-sm rounded-lg border border-slate-300" />
-                <input placeholder="City / Location" value={csLocation} onChange={(e) => setCsLocation(e.target.value)} className="px-3.5 py-2 text-sm rounded-lg border border-slate-300" />
-              </div>
-              <textarea required rows={3} placeholder="Before hospital workflow" value={csBefore} onChange={(e) => setCsBefore(e.target.value)} className="w-full px-3.5 py-2 text-sm rounded-lg border border-slate-300" />
-              <textarea required rows={3} placeholder="Implemented digital workflows" value={csImplemented} onChange={(e) => setCsImplemented(e.target.value)} className="w-full px-3.5 py-2 text-sm rounded-lg border border-slate-300" />
-              <textarea rows={2} placeholder="Measured operational changes" value={csChanges} onChange={(e) => setCsChanges(e.target.value)} className="w-full px-3.5 py-2 text-sm rounded-lg border border-slate-300" />
-              <div className="flex items-center gap-3">
-                <select value={csStatus} onChange={(e) => setCsStatus(e.target.value as 'draft' | 'published')} className="px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white">
-                  <option value="draft">Save as Draft</option>
-                  <option value="published">Publish Live</option>
-                </select>
-                <button type="submit" disabled={saving || !canEdit} className="px-6 py-2 rounded-lg bg-[#020B2D] text-white text-sm font-semibold cursor-pointer">
-                  Save Case Study
-                </button>
-              </div>
-            </form>
-          )}
-
-          {/* Tab: Blog & FAQs */}
-          {tab === 'content' && (
-            <div className="space-y-6">
-              <form onSubmit={saveBlogArticle} className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 space-y-4">
-                <h2 className="text-lg font-semibold text-[#020B2D]">New Blog Article</h2>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <input required placeholder="Article Title" value={blogTitle} onChange={(e) => setBlogTitle(e.target.value)} className="px-3.5 py-2 text-sm rounded-lg border border-slate-300" />
-                  <input placeholder="Category" value={blogCategory} onChange={(e) => setBlogCategory(e.target.value)} className="px-3.5 py-2 text-sm rounded-lg border border-slate-300" />
-                </div>
-                <input required placeholder="Short Excerpt" value={blogExcerpt} onChange={(e) => setBlogExcerpt(e.target.value)} className="w-full px-3.5 py-2 text-sm rounded-lg border border-slate-300" />
-                <textarea required rows={4} placeholder="Full article content..." value={blogBody} onChange={(e) => setBlogBody(e.target.value)} className="w-full px-3.5 py-2 text-sm rounded-lg border border-slate-300" />
-                <div className="flex items-center gap-3">
-                  <select value={blogStatus} onChange={(e) => setBlogStatus(e.target.value as 'draft' | 'published')} className="px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white">
-                    <option value="draft">Draft</option>
-                    <option value="published">Published</option>
-                  </select>
-                  <button type="submit" disabled={saving || !canEdit} className="px-5 py-2 rounded-lg bg-[#020B2D] text-white text-sm font-semibold cursor-pointer">
-                    Save Article
-                  </button>
-                </div>
-              </form>
-
-              <form onSubmit={saveFaq} className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 space-y-4">
-                <h2 className="text-lg font-semibold text-[#020B2D]">Add FAQ Entry</h2>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  <input required placeholder="Question" value={faqQ} onChange={(e) => setFaqQ(e.target.value)} className="sm:col-span-2 px-3.5 py-2 text-sm rounded-lg border border-slate-300" />
-                  <input placeholder="Category" value={faqCat} onChange={(e) => setFaqCat(e.target.value)} className="px-3.5 py-2 text-sm rounded-lg border border-slate-300" />
-                </div>
-                <textarea required rows={2} placeholder="Answer" value={faqA} onChange={(e) => setFaqA(e.target.value)} className="w-full px-3.5 py-2 text-sm rounded-lg border border-slate-300" />
-                <button type="submit" disabled={saving || !canEdit} className="px-5 py-2 rounded-lg bg-[#020B2D] text-white text-sm font-semibold cursor-pointer">
-                  Publish FAQ
-                </button>
-              </form>
-            </div>
-          )}
-
-          {/* Tab: Testimonials */}
-          {tab === 'testimonials' && (
-            <form onSubmit={saveTestimonial} className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 space-y-4">
-              <h1 className="text-xl font-semibold text-[#020B2D]">Add Verified Testimonial</h1>
-              <p className="text-xs text-slate-500">Only attributable, verified customer quotes should be published.</p>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <input required placeholder="Full Name" value={tName} onChange={(e) => setTName(e.target.value)} className="px-3.5 py-2 text-sm rounded-lg border border-slate-300" />
-                <input required placeholder="Role" value={tRole} onChange={(e) => setTRole(e.target.value)} className="px-3.5 py-2 text-sm rounded-lg border border-slate-300" />
-                <input required placeholder="Organization" value={tOrg} onChange={(e) => setTOrg(e.target.value)} className="px-3.5 py-2 text-sm rounded-lg border border-slate-300" />
-              </div>
-              <textarea required rows={3} placeholder="Verified outcome statement" value={tOutcome} onChange={(e) => setTOutcome(e.target.value)} className="w-full px-3.5 py-2 text-sm rounded-lg border border-slate-300" />
-              <div className="flex items-center gap-3">
-                <select value={tStatus} onChange={(e) => setTStatus(e.target.value as 'draft' | 'published')} className="px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white">
-                  <option value="draft">Draft</option>
-                  <option value="published">Published</option>
-                </select>
-                <button type="submit" disabled={saving || !canEdit} className="px-5 py-2 rounded-lg bg-[#020B2D] text-white text-sm font-semibold cursor-pointer">
-                  Save Testimonial
-                </button>
-              </div>
-            </form>
           )}
 
           {/* Tab: Media Library */}
           {tab === 'media' && (
             <div className="space-y-6">
-              <form onSubmit={saveMediaAsset} className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 space-y-4">
-                <h1 className="text-xl font-semibold text-[#020B2D]">Register Media Reference</h1>
+              <form onSubmit={saveMediaAsset} className="bg-white border border-[#DFE8EF] rounded-2xl p-6 sm:p-8 space-y-4">
+                <h1 className="text-xl font-semibold text-[#020B2D]">Media &amp; Screenshot Library</h1>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <input required placeholder="Asset Label" value={mediaLabel} onChange={(e) => setMediaLabel(e.target.value)} className="px-3.5 py-2 text-sm rounded-lg border border-slate-300" />
-                  <input required placeholder="Category (e.g. Screenshot)" value={mediaCategory} onChange={(e) => setMediaCategory(e.target.value)} className="px-3.5 py-2 text-sm rounded-lg border border-slate-300" />
+                  <input required placeholder="Asset Label" value={mediaLabel} onChange={(e) => setMediaLabel(e.target.value)} className={inputCls} />
+                  <select value={mediaCategory} onChange={(e) => setMediaCategory(e.target.value)} className={inputCls}>
+                    {MEDIA_CATEGORIES.map((c) => (
+                      <option key={c} value={c}>{c}</option>
+                    ))}
+                  </select>
                 </div>
-                <input required placeholder="https://... or /src/assets/..." value={mediaUrl} onChange={(e) => setMediaUrl(e.target.value)} className="w-full px-3.5 py-2 text-sm rounded-lg border border-slate-300" />
-                <input required placeholder="Descriptive Alt Text" value={mediaAlt} onChange={(e) => setMediaAlt(e.target.value)} className="w-full px-3.5 py-2 text-sm rounded-lg border border-slate-300" />
-                <button type="submit" disabled={saving || !canEdit} className="inline-flex items-center gap-1.5 px-5 py-2 rounded-lg bg-[#020B2D] text-white text-sm font-semibold cursor-pointer">
-                  <Plus className="w-4 h-4" />
-                  Add Asset
+                <input required placeholder="https://..., /src/assets/..., or /assets/..." value={mediaUrl} onChange={(e) => setMediaUrl(e.target.value)} className={inputCls} />
+                <input required placeholder="Descriptive Alt Text" value={mediaAlt} onChange={(e) => setMediaAlt(e.target.value)} className={inputCls} />
+                <button type="submit" disabled={saving || !canEdit} className={btnPrimary}>
+                  <Plus className="w-4 h-4" /> Add Asset Reference
                 </button>
               </form>
 
-              <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-3">
-                <h2 className="text-sm font-semibold text-[#020B2D]">Saved Assets ({mediaAssets.length})</h2>
-                {mediaAssets.length === 0 ? (
-                  <p className="text-xs text-slate-500">No custom media references registered yet.</p>
+              <div className="bg-white border border-[#DFE8EF] rounded-2xl p-6 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <h2 className="text-sm font-semibold text-[#020B2D]">Saved Assets ({filteredMedia.length})</h2>
+                  <select value={mediaFilter} onChange={(e) => setMediaFilter(e.target.value)} className="px-3 py-1.5 text-xs rounded-lg border border-[#DFE8EF] bg-white">
+                    <option value="All">All Categories</option>
+                    {MEDIA_CATEGORIES.map((c) => (
+                      <option key={c} value={c}>{c}</option>
+                    ))}
+                  </select>
+                </div>
+                {filteredMedia.length === 0 ? (
+                  <p className="text-xs text-[#536579]">No custom media references in this category yet.</p>
                 ) : (
-                  <div className="divide-y divide-slate-100">
-                    {mediaAssets.map((m) => (
+                  <div className="divide-y divide-[#DFE8EF]">
+                    {filteredMedia.map((m) => (
                       <div key={m.id} className="py-3 flex items-center justify-between gap-4 text-sm">
                         <div className="min-w-0">
-                          <p className="font-medium text-[#020B2D] truncate">{m.label}</p>
-                          <p className="text-xs text-slate-500 truncate">{m.url}</p>
+                          <p className="font-medium text-[#020B2D] truncate">
+                            {m.label} <span className="text-xs font-normal text-[#087EA4]">· {m.category}</span>
+                          </p>
+                          <p className="text-xs text-[#536579] truncate">{m.url}</p>
                         </div>
                         {isSuper && (
                           <button type="button" onClick={() => void deleteMediaAsset(m.id)} className="p-2 text-slate-400 hover:text-red-600 cursor-pointer" aria-label="Delete asset">
@@ -988,24 +1091,150 @@ export const AdminPage: React.FC = () => {
             </div>
           )}
 
+          {/* Tab: Case Studies */}
+          {tab === 'case-studies' && (
+            <form onSubmit={saveCaseStudy} className="bg-white border border-[#DFE8EF] rounded-2xl p-6 sm:p-8 space-y-4">
+              <h1 className="text-xl font-semibold text-[#020B2D]">Publish Verified Case Study</h1>
+              <p className="text-xs text-[#536579]">Only submit verified, authorized hospital implementations.</p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <input required placeholder="Hospital Name" value={csHospital} onChange={(e) => setCsHospital(e.target.value)} className={inputCls} />
+                <input placeholder="City / Location" value={csLocation} onChange={(e) => setCsLocation(e.target.value)} className={inputCls} />
+              </div>
+              <textarea required rows={3} placeholder="Before hospital workflow" value={csBefore} onChange={(e) => setCsBefore(e.target.value)} className={inputCls} />
+              <textarea required rows={3} placeholder="Implemented digital workflows" value={csImplemented} onChange={(e) => setCsImplemented(e.target.value)} className={inputCls} />
+              <textarea rows={2} placeholder="Measured operational changes" value={csChanges} onChange={(e) => setCsChanges(e.target.value)} className={inputCls} />
+              <div className="flex items-center gap-3">
+                <select value={csStatus} onChange={(e) => setCsStatus(e.target.value as 'draft' | 'published')} className="px-3 py-2 text-sm rounded-lg border border-[#DFE8EF] bg-white">
+                  <option value="draft">Save as Draft</option>
+                  <option value="published">Publish Live</option>
+                </select>
+                <button type="submit" disabled={saving || !canEdit} className={btnPrimary}>
+                  Save Case Study
+                </button>
+              </div>
+            </form>
+          )}
+
+          {/* Tab: Blog & FAQs */}
+          {tab === 'content' && (
+            <div className="space-y-6">
+              <form onSubmit={saveBlogArticle} className="bg-white border border-[#DFE8EF] rounded-2xl p-6 sm:p-8 space-y-4">
+                <h2 className="text-lg font-semibold text-[#020B2D]">New Blog Article</h2>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <input required placeholder="Article Title" value={blogTitle} onChange={(e) => setBlogTitle(e.target.value)} className={inputCls} />
+                  <input placeholder="Category" value={blogCategory} onChange={(e) => setBlogCategory(e.target.value)} className={inputCls} />
+                </div>
+                <input required placeholder="Short Excerpt" value={blogExcerpt} onChange={(e) => setBlogExcerpt(e.target.value)} className={inputCls} />
+                <textarea required rows={4} placeholder="Full article content..." value={blogBody} onChange={(e) => setBlogBody(e.target.value)} className={inputCls} />
+                <div className="flex items-center gap-3">
+                  <select value={blogStatus} onChange={(e) => setBlogStatus(e.target.value as 'draft' | 'published')} className="px-3 py-2 text-sm rounded-lg border border-[#DFE8EF] bg-white">
+                    <option value="draft">Draft</option>
+                    <option value="published">Published</option>
+                  </select>
+                  <button type="submit" disabled={saving || !canEdit} className={btnPrimary}>
+                    Save Article
+                  </button>
+                </div>
+              </form>
+
+              <form onSubmit={saveFaq} className="bg-white border border-[#DFE8EF] rounded-2xl p-6 sm:p-8 space-y-4">
+                <h2 className="text-lg font-semibold text-[#020B2D]">Add FAQ Entry</h2>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <input required placeholder="Question" value={faqQ} onChange={(e) => setFaqQ(e.target.value)} className={`${inputCls} sm:col-span-2`} />
+                  <input placeholder="Category" value={faqCat} onChange={(e) => setFaqCat(e.target.value)} className={inputCls} />
+                </div>
+                <textarea required rows={2} placeholder="Answer" value={faqA} onChange={(e) => setFaqA(e.target.value)} className={inputCls} />
+                <button type="submit" disabled={saving || !canEdit} className={btnPrimary}>
+                  Publish FAQ
+                </button>
+              </form>
+            </div>
+          )}
+
+          {/* Tab: Testimonials */}
+          {tab === 'testimonials' && (
+            <form onSubmit={saveTestimonial} className="bg-white border border-[#DFE8EF] rounded-2xl p-6 sm:p-8 space-y-4">
+              <h1 className="text-xl font-semibold text-[#020B2D]">Add Verified Testimonial</h1>
+              <p className="text-xs text-[#536579]">Only attributable, verified customer quotes should be published.</p>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <input required placeholder="Full Name" value={tName} onChange={(e) => setTName(e.target.value)} className={inputCls} />
+                <input required placeholder="Role" value={tRole} onChange={(e) => setTRole(e.target.value)} className={inputCls} />
+                <input required placeholder="Organization" value={tOrg} onChange={(e) => setTOrg(e.target.value)} className={inputCls} />
+              </div>
+              <textarea required rows={3} placeholder="Verified outcome statement" value={tOutcome} onChange={(e) => setTOutcome(e.target.value)} className={inputCls} />
+              <div className="flex items-center gap-3">
+                <select value={tStatus} onChange={(e) => setTStatus(e.target.value as 'draft' | 'published')} className="px-3 py-2 text-sm rounded-lg border border-[#DFE8EF] bg-white">
+                  <option value="draft">Draft</option>
+                  <option value="published">Published</option>
+                </select>
+                <button type="submit" disabled={saving || !canEdit} className={btnPrimary}>
+                  Save Testimonial
+                </button>
+              </div>
+            </form>
+          )}
+
+          {/* Tab: Contact & SEO */}
+          {tab === 'site' && (
+            <div className="bg-white border border-[#DFE8EF] rounded-2xl p-6 sm:p-8 space-y-6">
+              <div className="border-b border-[#DFE8EF] pb-4">
+                <h1 className="text-xl font-semibold text-[#020B2D]">Contact Details &amp; SEO Metadata</h1>
+                <p className="text-xs text-[#536579] mt-1">
+                  Verified defaults: taqvionhms.site · WhatsApp 7487861240 · Phone 8460768898 · taqvion91@gmail.com
+                </p>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className={labelCls}>Company Email</label>
+                  <input value={cEmail} onChange={(e) => setCEmail(e.target.value)} className={inputCls} />
+                </div>
+                <div>
+                  <label className={labelCls}>Phone Number</label>
+                  <input value={cPhone} onChange={(e) => setCPhone(e.target.value)} className={inputCls} />
+                </div>
+                <div>
+                  <label className={labelCls}>WhatsApp Number</label>
+                  <input value={cWhatsapp} onChange={(e) => setCWhatsapp(e.target.value)} className={inputCls} />
+                </div>
+                <div>
+                  <label className={labelCls}>Website / Address Label</label>
+                  <input value={cAddress} onChange={(e) => setCAddress(e.target.value)} className={inputCls} />
+                </div>
+                <div className="sm:col-span-2">
+                  <label className={labelCls}>Live Product URL</label>
+                  <input value={cLiveUrl} onChange={(e) => setCLiveUrl(e.target.value)} className={inputCls} />
+                </div>
+              </div>
+              <div className="pt-4 border-t border-[#DFE8EF] space-y-3">
+                <h2 className="text-sm font-semibold text-[#020B2D]">SEO Metadata</h2>
+                <input value={seoTitle} onChange={(e) => setSeoTitle(e.target.value)} placeholder="Meta Title" className={inputCls} />
+                <textarea rows={2} value={seoDesc} onChange={(e) => setSeoDesc(e.target.value)} placeholder="Meta Description" className={inputCls} />
+                <input value={seoKeywords} onChange={(e) => setSeoKeywords(e.target.value)} placeholder="Keywords" className={inputCls} />
+              </div>
+              <button type="button" disabled={saving || !canEdit} onClick={() => void saveSiteAndSeo()} className={btnPrimary}>
+                {saving ? 'Saving...' : 'Save Contact & SEO'}
+              </button>
+            </div>
+          )}
+
           {/* Tab: Role Permissions */}
           {tab === 'access' && (
-            <form onSubmit={saveAdminRole} className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 space-y-4">
+            <form onSubmit={saveAdminRole} className="bg-white border border-[#DFE8EF] rounded-2xl p-6 sm:p-8 space-y-4">
               <h1 className="text-xl font-semibold text-[#020B2D]">Admin Role Permissions</h1>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-[#536579]">
                 Super Admins can authorize additional editors or reviewers by their verified Firebase UID.
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <input required placeholder="Firebase User UID" value={newAdminUid} onChange={(e) => setNewAdminUid(e.target.value)} className="px-3.5 py-2 text-sm rounded-lg border border-slate-300 font-mono" />
-                <input required placeholder="Email Address" type="email" value={newAdminEmail} onChange={(e) => setNewAdminEmail(e.target.value)} className="px-3.5 py-2 text-sm rounded-lg border border-slate-300" />
-                <input required placeholder="Display Name" value={newAdminName} onChange={(e) => setNewAdminName(e.target.value)} className="px-3.5 py-2 text-sm rounded-lg border border-slate-300" />
-                <select value={newAdminRole} onChange={(e) => setNewAdminRole(e.target.value as 'super_admin' | 'editor' | 'viewer')} className="px-3.5 py-2 text-sm rounded-lg border border-slate-300 bg-white">
+                <input required placeholder="Firebase User UID" value={newAdminUid} onChange={(e) => setNewAdminUid(e.target.value)} className={`${inputCls} font-mono`} />
+                <input required placeholder="Email Address" type="email" value={newAdminEmail} onChange={(e) => setNewAdminEmail(e.target.value)} className={inputCls} />
+                <input required placeholder="Display Name" value={newAdminName} onChange={(e) => setNewAdminName(e.target.value)} className={inputCls} />
+                <select value={newAdminRole} onChange={(e) => setNewAdminRole(e.target.value as 'super_admin' | 'editor' | 'viewer')} className={inputCls}>
                   <option value="editor">Editor</option>
                   <option value="viewer">Viewer</option>
                   <option value="super_admin">Super Admin</option>
                 </select>
               </div>
-              <button type="submit" disabled={!isSuper || saving} className="px-5 py-2.5 rounded-lg bg-[#020B2D] text-white text-sm font-semibold disabled:opacity-50 cursor-pointer">
+              <button type="submit" disabled={!isSuper || saving} className={btnPrimary}>
                 Assign Role
               </button>
             </form>
@@ -1013,24 +1242,24 @@ export const AdminPage: React.FC = () => {
 
           {/* Tab: Audit Logs */}
           {tab === 'audit' && (
-            <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden">
-              <div className="p-6 border-b border-slate-100">
+            <div className="bg-white border border-[#DFE8EF] rounded-2xl overflow-hidden">
+              <div className="p-6 border-b border-[#DFE8EF]">
                 <h1 className="text-xl font-semibold text-[#020B2D]">Immutable Audit Logs</h1>
-                <p className="text-xs text-slate-500 mt-1">Append-only administrative activity history enforced by Firestore rules.</p>
+                <p className="text-xs text-[#536579] mt-1">Append-only administrative activity history enforced by Firestore rules.</p>
               </div>
               {auditLogs.length === 0 ? (
-                <div className="p-10 text-center text-sm text-slate-500">No audit entries recorded yet.</div>
+                <div className="p-10 text-center text-sm text-[#536579]">No audit entries recorded yet.</div>
               ) : (
-                <div className="divide-y divide-slate-100">
+                <div className="divide-y divide-[#DFE8EF]">
                   {auditLogs.map((log) => (
                     <div key={log.id} className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-sm">
                       <div>
                         <p className="font-medium text-[#020B2D]">{log.summary}</p>
-                        <p className="text-xs text-slate-500">
+                        <p className="text-xs text-[#536579]">
                           {log.actorEmail} · {log.resourceType} · {log.action}
                         </p>
                       </div>
-                      <span className="text-xs font-mono tabular-nums text-slate-400 shrink-0">
+                      <span className="text-xs font-mono tabular-nums text-[#536579] shrink-0">
                         {log.createdAt?.seconds
                           ? new Date(log.createdAt.seconds * 1000).toLocaleString()
                           : 'Pending'}

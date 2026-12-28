@@ -1,5 +1,8 @@
 export const MEDIA_ASSETS = {
-  heroEcosystem: '/src/assets/images/hero_hospital_ecosystem_1797674401092.jpg',
+  heroEcosystem: '/src/assets/images/hero_taqvion_3d_1798459675938.jpg',
+  hmsLaptopEmber: '/src/assets/images/hms_laptop_ember_stage_1798466384466.jpg',
+  hmsClinicalEmber: '/src/assets/images/hms_clinical_ember_card_1798466384477.jpg',
+  pitchVideoThumbnail: '/src/assets/images/pitch_video_thumbnail_1798459678237.jpg',
   architectureNetwork: '/src/assets/images/hms_architecture_network_1797674401173.jpg',
   beforeDesk: '/src/assets/images/hospital_before_state_1797674400264.jpg',
   afterStation: '/src/assets/images/hospital_after_state_1797674399064.jpg',
@@ -731,7 +734,7 @@ export const DEFAULT_FAQS = [
     id: 'faq-4',
     category: 'Pricing',
     question: 'How is TAQVION HMS priced?',
-    answer: 'Pricing is tailored per hospital after understanding your bed count, branch count, user roles, selected modules, data migration scope, staff training, and support requirements. Request pricing through our demo page for a custom proposal.',
+    answer: 'TAQVION HMS projects start from ₹1,50,000 onwards. Final project pricing depends on hospital requirements, agreed implementation scope, selected departments, and any optional services. Details such as GST, customization, hosting, training, data migration, annual support, and third-party integrations are confirmed clearly in your written quotation.',
     sortOrder: 4,
   },
   {
@@ -742,6 +745,154 @@ export const DEFAULT_FAQS = [
     sortOrder: 5,
   },
 ];
+
+export const VERIFIED_CONTACT = {
+  websiteUrl: 'https://taqvionhms.site',
+  websiteLabel: 'taqvionhms.site',
+  whatsappNumber: '7487861240',
+  whatsappHref: 'https://wa.me/917487861240',
+  phoneNumber: '8460768898',
+  phoneHref: 'tel:+918460768898',
+  email: 'taqvion91@gmail.com',
+  emailHref: 'mailto:taqvion91@gmail.com',
+} as const;
+
+export const DEFAULT_ANNOUNCEMENTS = [
+  {
+    id: 'ann-1',
+    text: 'TAQVION HMS · SPECIALIZED HOSPITAL MANAGEMENT SOFTWARE',
+    linkUrl: '#modules',
+    sortOrder: 1,
+    enabled: true,
+    status: 'published' as const,
+  },
+  {
+    id: 'ann-2',
+    text: 'PROJECTS STARTING FROM ₹1,50,000 ONWARDS — WRITTEN SCOPE & QUOTATION',
+    linkUrl: '#pricing',
+    sortOrder: 2,
+    enabled: true,
+    status: 'published' as const,
+  },
+  {
+    id: 'ann-3',
+    text: 'EXPLORE VERIFIED PANELS & REQUEST A PERSONAL DEMONSTRATION',
+    linkUrl: '#demo',
+    sortOrder: 3,
+    enabled: true,
+    status: 'published' as const,
+  },
+];
+
+export const REGULATION_DISCLAIMER =
+  'This regulatory update is provided for general information and is not legal advice. Applicability depends on the establishment, final rules and notified commencement. Hospitals should consult their relevant authority or legal advisor. TAQVION HMS does not guarantee regulatory compliance.';
+
+export interface RegulationDefault {
+  id: string;
+  title: string;
+  jurisdiction: string;
+  documentType: string;
+  legalStatus: 'Proposed' | 'Passed' | 'Notified' | 'In force' | 'Superseded';
+  category: string;
+  summary: string;
+  applicability: string;
+  sourceUrl: string;
+  secondarySourceUrl?: string;
+  publicationDate: string;
+  lastReviewedDate: string;
+  disclaimer: string;
+  relatedPanels: string[];
+  status: 'draft' | 'published' | 'archived';
+}
+
+export const DEFAULT_REGULATIONS: RegulationDefault[] = [
+  {
+    id: 'mh-clinical-establishments-bill-2026',
+    title: 'Maharashtra Clinical Establishments (Registration and Regulation) Bill, 2026',
+    jurisdiction: 'Maharashtra, India',
+    documentType: 'Legislative Bill (Passed by both Houses)',
+    legalStatus: 'Passed',
+    category: 'Clinical establishment registration',
+    summary:
+      'Passed by the Maharashtra Legislative Assembly on 16 December 2026 and by the Maharashtra Legislative Council on 17 December 2026. The proposed framework addresses registration, records, reporting, and healthcare transparency—including Section 11 provisions on displaying and publishing service rates in Marathi, Hindi, and English, itemized billing with detailed breakup, and Joint Committee discussion regarding establishments having their own websites. Assent and commencement notification should be verified before treating provisions as in force.',
+    applicability:
+      'Applies subject to final statutory rules, exemptions, establishment categories, and notified commencement date. This update does not mean every hospital or clinic must purchase commercial software or immediately build a website.',
+    sourceUrl:
+      'https://mls.org.in/council-bill/2026/%E0%A4%B5%E0%A4%BF%E0%A4%A7%E0%A4%BE%E0%A4%A8%E0%A4%B8%E0%A4%AD%E0%A5%87%E0%A4%9A%E0%A5%80%20%E0%A4%B8%E0%A4%A8%20%E0%A5%A8%E0%A5%A6%E0%A5%A8%E0%A5%AC%20%E0%A4%9A%E0%A5%80%20%E0%A4%B5%E0%A4%BF%E0%A4%A7%E0%A4%BE%E0%A4%A8%E0%A4%AA%E0%A4%B0%E0%A4%BF%E0%A4%B7%E0%A4%A6%E0%A5%87%E0%A4%A8%E0%A5%87%20%E0%A4%B8%E0%A4%82%E0%A4%AE%E0%A4%A4%20%E0%A4%95%E0%A5%87%E0%A4%B2%E0%A5%87%E0%A4%B2%E0%A5%80%20%E0%A4%B5%E0%A4%BF%E0%A4%A7%E0%A5%87%E0%A4%AF%E0%A4%95%E0%A5%87/%E0%A4%B5%E0%A4%BF.%20%E0%A4%B8.%20%E0%A4%95%E0%A5%8D%E0%A4%B0.%20%E0%A5%AB%E0%A5%A7/%E0%A4%B5%E0%A4%BF.%20%E0%A4%B8.%20%E0%A4%95%E0%A5%8D%E0%A4%B0.%20%E0%A5%AB%E0%A5%A7%20%E0%A4%87%E0%A4%82%E0%A4%97%E0%A5%8D%E0%A4%B0%E0%A4%9C%E0%A5%80.pdf',
+    secondarySourceUrl:
+      'https://prsindia.org/files/bills_acts/bills_states/maharashtra/2026/Joint_Committee_Report.pdf',
+    publicationDate: 'December 2026',
+    lastReviewedDate: 'December 28, 2026',
+    disclaimer: REGULATION_DISCLAIMER,
+    relatedPanels: ['Billing', 'Patient Management', 'Hospital Administration'],
+    status: 'published',
+  },
+];
+
+export const REGULATION_CATEGORIES = [
+  'Clinical establishment registration',
+  'Medical record management',
+  'Billing transparency',
+  'Patient rights',
+  'Digital personal data protection',
+  'Applicable digital health requirements',
+] as const;
+
+export const VALUE_PILLARS = [
+  {
+    title: 'Specialized hospital workflow focus',
+    description: 'Structured specifically around clinical, diagnostic, reception, pharmacy, and billing handoffs rather than generic office templates.',
+  },
+  {
+    title: 'Department-wise software presentation',
+    description: 'Each hospital unit sees clear, role-appropriate screens organized around real daily tasks.',
+  },
+  {
+    title: 'Defined project scope',
+    description: 'Modules, deliverables, and boundaries are agreed in writing before implementation begins.',
+  },
+  {
+    title: 'Structured implementation discussion',
+    description: 'Review facility requirements, workflow priorities, and rollout sequencing directly with the TAQVION team.',
+  },
+  {
+    title: 'Agreed deliverables',
+    description: 'Clear demonstration of agreed functionality against documented project expectations.',
+  },
+  {
+    title: 'Transparent project communication',
+    description: 'Direct communication channels for quotation clarification, change requests, and milestone updates.',
+  },
+  {
+    title: 'Documented support terms',
+    description: 'Support scope, service hours, and post-handover terms are recorded clearly in the written agreement.',
+  },
+  {
+    title: 'Personalized product demonstration',
+    description: 'Walk through actual TAQVION HMS workflows aligned with your hospital type prior to commitment.',
+  },
+] as const;
+
+export const COMMITMENT_ITEMS = [
+  'Written quotation before project initiation',
+  'Defined project scope specifying included modules',
+  'Agreed implementation milestones',
+  'Demonstration of agreed functionality',
+  'Transparent change-request process for additional scope',
+  'Documented support conditions and escalation paths',
+  'Acceptance and warranty terms where contractually offered',
+] as const;
+
+export const PRICING_SCOPE_CHECKLIST = [
+  'GST applicability (included or extra)',
+  'Custom workflow modifications',
+  'Cloud hosting & infrastructure setup',
+  'Staff onboarding & role-based training',
+  'Legacy data migration scoping',
+  'Annual maintenance & support terms',
+  'Third-party integrations',
+  'One-time vs recurring licensing structure',
+] as const;
 
 export const INTEREST_MODULE_OPTIONS = HMS_MODULES.slice(0, 26).map((m) => m.name);
 
@@ -754,3 +905,26 @@ export const HOSPITAL_TYPES = [
   'Super-Specialty Hospital',
   'Other',
 ] as const;
+
+export const DEFAULT_BEFORE_POINTS = [
+  'Separate registers across reception and departments',
+  'Manual patient lookup and repeated data entry',
+  'Disconnected information between clinical desks',
+  'Manual appointment coordination and queues',
+  'Scattered billing workflows across services',
+  'Department communication difficulties',
+  'Manual follow-ups and record retrieval delays',
+  'Limited operational visibility for hospital owners',
+];
+
+export const DEFAULT_AFTER_POINTS = [
+  'Structured digital patient registration',
+  'Organized department workflows by role',
+  'Centralized software experience where supported',
+  'Digital appointment booking where available',
+  'Structured billing workflows and receipts',
+  'Accessible visit records where supported',
+  'Clearer operational visibility across departments',
+  'Coordinated hospital workflows inside one system',
+];
+

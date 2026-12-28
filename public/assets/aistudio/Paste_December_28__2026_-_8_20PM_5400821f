@@ -1,0 +1,1568 @@
+# TAQVION HMS — PREMIUM ENTERPRISE WEBSITE TRANSFORMATION
+
+## IMPORTANT: UPGRADE MY EXISTING PROJECT
+
+This is not a new website project.
+
+I already have a TAQVION HMS marketing website built inside Google AI Studio.
+
+Target website:
+https://taqvionhms.site
+
+Inspect the entire existing project, all available pages, components, routes, assets, styles, navigation, content, product information, screenshots and existing functionality before making changes.
+
+Upgrade the existing website while preserving genuine information and working functionality.
+
+Do not delete the existing project and start with an unrelated generic template.
+
+Do not remove working features.
+
+Do not change the brand identity.
+
+Do not invent product features.
+
+The objective is to transform the existing website into a premium enterprise hospital management software website with the product presentation quality and confidence of Zoho CRM or a premium enterprise SaaS platform, while maintaining a unique TAQVION HMS identity.
+
+Reference for product storytelling and enterprise presentation:
+https://www.zoho.com/crm/
+https://www.zoho.com/crm/features.html
+
+Use these only as design and product-marketing inspiration. Do not copy their branding, text, illustrations or layout exactly.
+
+---
+
+# 1. BUSINESS POSITIONING
+
+Brand:
+TAQVION HMS
+
+Website:
+taqvionhms.site
+
+Category:
+Specialized Hospital Management Software.
+
+Target audience:
+- Hospital owners
+- Doctors
+- Hospital administrators
+- Clinic owners
+- Multispecialty hospitals
+- Nursing homes
+- Healthcare management teams
+
+The website must communicate:
+
+This is not ordinary software.
+This is not a basic hospital website.
+This is a specialized premium software product for hospital operations.
+
+Visitors should understand:
+- What TAQVION HMS does.
+- Which departments it supports.
+- How its actual interface looks.
+- How hospital workflows can become more organized.
+- Why the implementation requires a serious investment.
+- What is included in the agreed project.
+- How to request a personalized demonstration.
+- How to contact the TAQVION team.
+
+---
+
+# 2. REMOVE INCORRECT VISUALS
+
+The current visual direction is not acceptable.
+
+Completely remove:
+- Hospital building hero images.
+- Generic hospital exterior photographs.
+- Empty reception photographs.
+- Empty doctor consultation room photographs.
+- Empty laboratory photographs.
+- Generic pharmacy room photographs.
+- Generic hospital room photographs.
+- Decorative medical stock photographs used as product representation.
+- Cartoon hospitals.
+- Abstract medical illustrations.
+- DNA animations.
+- Floating stethoscopes.
+- Floating pills.
+- Generic AI-generated dashboards.
+- Fake software screenshots.
+- Excessive dark backgrounds.
+- Cyberpunk effects.
+- Neon gradients.
+- Unnecessary 3D objects.
+
+Do not replace incorrect hospital images with different hospital images.
+
+THE SOFTWARE IS THE PRODUCT.
+
+Use actual TAQVION HMS screenshots as the primary visual assets.
+
+---
+
+# 3. PREMIUM VISUAL IDENTITY
+
+Use the original TAQVION HMS logo without redrawing, replacing, stretching or distorting it.
+
+Brand colors:
+- Deep Navy: #020B2D
+- Enterprise Navy: #102746
+- Cyan: #12D9FF
+- Professional Blue: #087EA4
+- White: #FFFFFF
+- Soft Blue: #EAF5FB
+- Light Grey: #F4F8FC
+- Body Text: #536579
+- Border: #DFE8EF
+
+Typography:
+- Inter or Manrope.
+- Strong premium headings.
+- Elegant enterprise typography.
+- Excellent readability.
+- Consistent spacing.
+- Clean information hierarchy.
+
+Theme distribution:
+- Approximately 80% light.
+- Approximately 20% dark navy.
+
+LIGHT:
+- Navigation.
+- Hero.
+- Product introduction.
+- Department panels.
+- Screenshots.
+- Features.
+- Before/after comparison.
+- About.
+- FAQ.
+- Most contact content.
+
+DARK NAVY:
+- Premium product highlight.
+- Selected software transformation section.
+- Video showcase.
+- Selected CTA section.
+
+Do not create an entirely dark website.
+
+---
+
+# 4. REALISTIC 3D SOFTWARE BACKGROUND AND HERO
+
+The 3D effect must represent TAQVION HMS SOFTWARE.
+
+Not a hospital building.
+
+Not hospital architecture.
+
+Not a hospital room.
+
+Create a premium software-oriented 3D environment using:
+
+- Actual TAQVION HMS dashboard screenshots.
+- Realistic laptop frames.
+- Realistic desktop monitor frames.
+- Layered software screens.
+- Perspective depth.
+- Subtle digital grid.
+- Soft blue lighting.
+- Controlled reflections.
+- Realistic device shadows.
+- Premium software presentation.
+- Subtle camera movement.
+- Elegant scroll-based transitions.
+
+Hero composition:
+
+LEFT:
+- TAQVION HMS product positioning.
+- Strong headline.
+- Short genuine description.
+- Explore Software CTA.
+- Request Demo CTA.
+
+RIGHT:
+- Actual TAQVION HMS dashboard screenshot.
+- Premium realistic 3D laptop or monitor.
+- Optional secondary actual HMS screenshots arranged in perspective.
+- Clean white or light blue background.
+
+Suggested hero copy:
+
+YOUR HOSPITAL DESERVES MORE THAN ORDINARY SOFTWARE.
+
+Meet TAQVION HMS.
+
+Specialized hospital management software designed to bring departments, workflows and everyday hospital operations together.
+
+Buttons:
+Explore TAQVION HMS
+Request a Personal Demo
+
+Use actual screenshots inside the device.
+
+Do not generate a fake HMS interface.
+
+If an actual screenshot is missing, keep the asset in draft status and provide an upload placeholder in the Founder Admin Panel.
+
+3D implementation:
+- Prefer optimized CSS 3D transforms when sufficient.
+- Use Three.js or React Three Fiber only when necessary.
+- Optional optimized GLB/GLTF device model.
+- Actual software screenshots as textures.
+- Subtle mouse-responsive perspective.
+- No automatic spinning.
+- No exaggerated rotation.
+- No aggressive parallax.
+- No unnecessary floating objects.
+- Reduced-motion support.
+- Static mobile fallback.
+- Graceful WebGL fallback if WebGL is used.
+
+The software must remain readable.
+
+The website must feel premium within seconds of opening.
+
+---
+
+# 5. PREMIUM TOP ANNOUNCEMENT STRIP
+
+Create a narrow, elegant running announcement strip above the main navigation.
+
+Example:
+
+TAQVION HMS • SPECIALIZED HOSPITAL MANAGEMENT SOFTWARE • PREMIUM IMPLEMENTATION • IMPLEMENTATION ENQUIRIES WITHIN 6 HOURS* • REQUEST A PERSONAL DEMO
+
+Requirements:
+- Deep navy background.
+- White text.
+- Restrained cyan accent.
+- Smooth slow horizontal movement.
+- Seamless looping.
+- Pause on hover.
+- Keyboard-accessible pause control.
+- Static fallback for reduced-motion preference.
+- Responsive mobile behavior.
+
+The strip must be completely editable from the Founder Admin Panel.
+
+Admin controls:
+- Add announcement.
+- Edit text.
+- Remove announcement.
+- Change order.
+- Enable/disable strip.
+- Change speed using safe presets.
+- Change background.
+- Change text color.
+- Add optional link.
+- Preview.
+- Publish.
+
+The six-hour claim must not be published until the Founder confirms the exact service policy.
+
+---
+
+# 6. NAVIGATION
+
+Preserve genuine existing navigation and working routes.
+
+Premium navigation may include:
+- Home.
+- Product.
+- HMS Panels.
+- Features.
+- Transformation.
+- Regulations.
+- Pricing.
+- Videos.
+- About.
+- Contact.
+
+Only enable pages that exist and contain verified information.
+
+Primary CTA:
+Request Demo.
+
+Create a premium mega-menu or structured dropdown for HMS Panels if appropriate.
+
+Each navigation item must be editable from admin.
+
+Do not create dead links.
+
+---
+
+# 7. BEFORE HMS VS AFTER TAQVION HMS
+
+Create a powerful transformation section.
+
+Headline:
+
+BEFORE TAQVION HMS, HOSPITAL TEAMS WORK AROUND DISCONNECTED PROCESSES.
+AFTER TAQVION HMS, THE PLATFORM IS DESIGNED AROUND HOSPITAL WORKFLOWS.
+
+Before HMS:
+- Separate registers.
+- Manual patient lookup.
+- Disconnected information.
+- Manual appointment coordination.
+- Scattered billing workflows.
+- Department communication difficulties.
+- Manual follow-ups.
+- Limited operational visibility.
+
+After TAQVION HMS:
+- Structured patient registration.
+- Organized department workflows.
+- Centralized software experience where supported.
+- Digital appointments where available.
+- Structured billing workflows.
+- Accessible records where supported.
+- Better operational visibility.
+- Coordinated hospital workflows.
+
+These are illustrative workflow comparisons.
+
+Do not publish them as proven customer results or guaranteed performance improvements.
+
+Do not invent percentage improvements, hours saved or financial outcomes.
+
+Visual treatment:
+- Before side: muted light grey, fragmented administrative presentation.
+- After side: clean white/blue premium software presentation.
+- Use actual HMS screenshots on the After side.
+- Optional simple administrative paperwork illustration on Before side, not hospital building photography.
+- Desktop split-screen.
+- Mobile stacked comparison.
+- Subtle transformation animation.
+- No misleading fake data.
+
+Admin controls:
+- Edit headline.
+- Edit before points.
+- Edit after points.
+- Upload before asset.
+- Upload after screenshot.
+- Reorder comparison points.
+- Change section theme.
+- Enable/disable section.
+- Preview and publish.
+
+---
+
+# 8. COMPLETE PANEL-WISE PRODUCT SHOWCASE
+
+Audit the actual HMS project and existing website.
+
+Identify all real panels and modules.
+
+Do not assume that every candidate module is already available.
+
+Potential panels to verify:
+- Hospital Administration.
+- Reception.
+- Patient Registration.
+- Appointments.
+- Doctor Workspace.
+- Consultation.
+- Laboratory.
+- Pharmacy.
+- Billing.
+- IPD.
+- Bed Management.
+- OT Management.
+- Medical Department.
+- Patient Portal.
+- Teleconsultation.
+- Reports.
+- Other actual modules.
+
+For every verified panel, create a premium product section or product detail page.
+
+Each panel must include:
+
+1. Panel title.
+2. Panel category.
+3. Genuine introduction.
+4. Who uses the panel.
+5. Actual TAQVION HMS screenshots.
+6. Verified features.
+7. Actual workflow explanation.
+8. Benefits stated without unsupported guarantees.
+9. Multiple screenshots.
+10. Fullscreen screenshot preview.
+11. Request Panel Demo CTA.
+12. Related panels.
+
+Remove all generic department room photographs.
+
+Use actual HMS software screenshots only.
+
+Screenshot presentation:
+- Realistic desktop monitor frame.
+- Premium laptop frame.
+- Optional 3D perspective.
+- Actual interface readability.
+- No screenshot distortion.
+- No fabricated data.
+- No patient-identifiable information.
+- Clean demonstration data only when approved.
+
+Alternate layouts:
+- Screenshot left / information right.
+- Information left / screenshot right.
+- Light and soft blue backgrounds.
+- Selected dark navy product showcase.
+
+Create a premium panel navigation:
+- Category tabs.
+- Panel filters.
+- Search if useful.
+- Active state.
+- Responsive mobile selection.
+- Direct panel links.
+
+The visitor should be able to explore the software similarly to a premium enterprise CRM feature catalogue.
+
+---
+
+# 9. PANEL INFORMATION MUST BE REAL
+
+Inspect actual product content and implementation before writing marketing claims.
+
+For example, if the Reception Panel genuinely supports:
+- Patient registration.
+- Existing patient lookup.
+- Appointment booking.
+- OPD tokens.
+
+Display only those verified functions.
+
+If the Doctor Panel genuinely supports:
+- Consultation.
+- Patient chart.
+- Clinical documentation.
+- Prescription workflow.
+
+Display only verified functions.
+
+If a function is incomplete, planned or unavailable:
+- Do not advertise it as live.
+- Keep it in draft mode.
+- Mark it for Founder verification.
+
+Do not fabricate:
+- AI capabilities.
+- Automation.
+- Integrations.
+- Compliance certification.
+- ABDM readiness.
+- Security guarantees.
+- Patient counts.
+- Hospital counts.
+- Customer results.
+- Awards.
+- Testimonials.
+- Partnerships.
+- Uptime statistics.
+
+---
+
+# 10. PREMIUM SOFTWARE FEATURE EXPLORER
+
+Build a Zoho-inspired, but original, enterprise feature explorer.
+
+The visitor selects a panel or feature and sees:
+- Actual screenshot.
+- Feature description.
+- Workflow.
+- Related functionality.
+- Demo CTA.
+
+Use:
+- Clean tab navigation.
+- Premium typography.
+- Actual software visual.
+- Subtle transitions.
+- White and soft blue surfaces.
+- Selected navy highlights.
+
+No fake interactive controls.
+
+All visible tabs and buttons must work.
+
+---
+
+# 11. GOVERNMENT REGULATIONS AND HEALTHCARE UPDATES
+
+Create a dedicated section and page called:
+
+Healthcare Regulations & Updates
+
+This section is educational, not a false compliance guarantee.
+
+Initial editorial topic:
+
+Maharashtra Clinical Establishments (Registration and Regulation) Bill, 2026.
+
+Verified legislative references supplied for initial research:
+
+Official Maharashtra Legislature bill as passed by both Houses:
+https://mls.org.in/council-bill/2026/%E0%A4%B5%E0%A4%BF%E0%A4%A7%E0%A4%BE%E0%A4%A8%E0%A4%B8%E0%A4%AD%E0%A5%87%E0%A4%9A%E0%A5%80%20%E0%A4%B8%E0%A4%A8%20%E0%A5%A8%E0%A5%A6%E0%A5%A8%E0%A5%AC%20%E0%A4%9A%E0%A5%80%20%E0%A4%B5%E0%A4%BF%E0%A4%A7%E0%A4%BE%E0%A4%A8%E0%A4%AA%E0%A4%B0%E0%A4%BF%E0%A4%B7%E0%A4%A6%E0%A5%87%E0%A4%A8%E0%A5%87%20%E0%A4%B8%E0%A4%82%E0%A4%AE%E0%A4%A4%20%E0%A4%95%E0%A5%87%E0%A4%B2%E0%A5%87%E0%A4%B2%E0%A5%80%20%E0%A4%B5%E0%A4%BF%E0%A4%A7%E0%A5%87%E0%A4%AF%E0%A4%95%E0%A5%87/%E0%A4%B5%E0%A4%BF.%20%E0%A4%B8.%20%E0%A4%95%E0%A5%8D%E0%A4%B0.%20%E0%A5%AB%E0%A5%A7/%E0%A4%B5%E0%A4%BF.%20%E0%A4%B8.%20%E0%A4%95%E0%A5%8D%E0%A4%B0.%20%E0%A5%AB%E0%A5%A7%20%E0%A4%87%E0%A4%82%E0%A4%97%E0%A5%8D%E0%A4%B0%E0%A4%9C%E0%A5%80.pdf
+
+Joint Committee report:
+https://prsindia.org/files/bills_acts/bills_states/maharashtra/2026/Joint_Committee_Report.pdf
+
+Initial factual points:
+- Passed by Legislative Assembly on 16 December 2026.
+- Passed by Legislative Council on 17 December 2026.
+- Proposed framework includes registration, records, reporting and healthcare transparency.
+- Section 11 addresses service rate display and publication.
+- Proposed rates display includes Marathi, Hindi and English.
+- Itemised billing and detailed breakup are addressed.
+- Joint Committee discusses establishments having their own websites.
+
+IMPORTANT:
+Do not state that every Maharashtra hospital or clinic must purchase TAQVION HMS or any other commercial software.
+
+Do not state that every clinic must immediately create a website.
+
+Do not state that the bill is already in force without verifying assent and commencement notification.
+
+Do not state that TAQVION HMS is government approved.
+
+Do not claim that purchasing TAQVION HMS guarantees compliance.
+
+Initial disclaimer:
+
+This regulatory update is provided for general information and is not legal advice. Applicability depends on the establishment, final rules and notified commencement. Hospitals should consult their relevant authority or legal advisor. TAQVION HMS does not guarantee regulatory compliance.
+
+Before publication:
+- Verify the official document.
+- Verify current legislative status.
+- Record the last reviewed date.
+- Obtain Founder approval.
+- Keep unverified updates in draft.
+
+Additional editable regulatory categories:
+- Clinical establishment registration.
+- Medical record management.
+- Billing transparency.
+- Patient rights.
+- Digital personal data protection.
+- Applicable digital health requirements.
+
+Do not publish scheme-specific deadlines unless the current official order, applicability and authenticity have been verified.
+
+Regulation cards must contain:
+- Title.
+- Jurisdiction.
+- Document type.
+- Status: Proposed / Passed / Notified / In force / Superseded.
+- Summary.
+- Applicability.
+- Source URL.
+- Publication date.
+- Last reviewed date.
+- Disclaimer.
+- Related product workflows, if accurately supported.
+
+---
+
+# 12. PREMIUM PRICING AND VALUE POSITIONING
+
+Create a dedicated premium pricing section.
+
+Starting project price supplied by Founder:
+
+₹1,50,000 onwards.
+
+Suggested copy:
+
+PREMIUM HOSPITAL SOFTWARE. SERIOUS IMPLEMENTATION.
+
+Starting from ₹1,50,000.
+
+TAQVION HMS is positioned as a specialized hospital management software solution. Final project pricing depends on hospital requirements, agreed implementation scope and selected services.
+
+Request a personalized quotation.
+
+Important:
+Do not invent inclusions.
+
+Before publishing, confirm:
+- Whether GST is included or extra.
+- Whether customization is included.
+- Whether hosting is included.
+- Whether training is included.
+- Whether data migration is included.
+- Whether annual support is included.
+- Whether third-party integrations cost extra.
+- Whether the price is one-time or recurring.
+
+Until confirmed, do not present these items as included.
+
+Do not silently retain older conflicting pricing from existing content. Flag the difference for Founder approval.
+
+Pricing section design:
+- Light background.
+- Strong navy typography.
+- Elegant price presentation.
+- Premium spacing.
+- Minimal decoration.
+- Clear quotation CTA.
+- Optional dark navy highlight.
+- No fake discount.
+- No fake crossed-out price.
+- No artificial scarcity.
+
+---
+
+# 13. WHY PREMIUM PRICING?
+
+Create a dedicated value section.
+
+Headline:
+
+WHY TAQVION HMS IS A PREMIUM INVESTMENT
+
+Subheading:
+
+The value of hospital software is not only the interface. It is the agreed product scope, implementation process and support commitment behind it.
+
+Value pillars, subject to actual service verification:
+- Specialized hospital workflow focus.
+- Department-wise software presentation.
+- Defined project scope.
+- Structured implementation discussion.
+- Agreed deliverables.
+- Transparent project communication.
+- Documented support terms.
+- Personalized product demonstration.
+
+Do not claim unlimited customization or lifetime support unless contractually offered.
+
+---
+
+# 14. THE TAQVION COMMITMENT AND GUARANTEE
+
+Create a premium trust section.
+
+Suggested headline:
+
+A PREMIUM COMMITMENT, CLEARLY DEFINED.
+
+Display:
+- Written quotation.
+- Defined project scope.
+- Agreed implementation milestones.
+- Demonstration of agreed functionality.
+- Transparent change-request process.
+- Documented support conditions.
+- Warranty or acceptance terms where contractually offered.
+
+Do not publish:
+- 100% satisfaction guarantee.
+- Guaranteed government compliance.
+- Guaranteed zero errors.
+- Guaranteed financial improvement.
+- Unlimited free changes.
+- Lifetime support.
+
+Any actual guarantee must have written conditions, exclusions, duration and acceptance criteria.
+
+Admin must allow editing the guarantee content.
+
+---
+
+# 15. SIX-HOUR SERVICE COMMITMENT
+
+Create a premium service section.
+
+Suggested headline:
+
+YOUR HOSPITAL CANNOT AFFORD UNNECESSARY DELAYS.
+
+Suggested copy:
+
+Get a prompt response from the TAQVION team for implementation enquiries.
+
+WITHIN 6 HOURS*
+
+Before publishing, Founder must define:
+- Is this first enquiry response?
+- Is it technical support response?
+- Is it issue resolution?
+- Does it apply 24/7 or business hours?
+- Does it apply on weekends?
+- Which customers qualify?
+- Which support package qualifies?
+- When does the timer begin?
+- What exceptions apply?
+
+If only enquiry response is confirmed, use:
+
+Implementation enquiry response within 6 hours during applicable service hours.
+
+Do not imply six-hour software deployment or guaranteed issue resolution.
+
+Admin controls:
+- Service headline.
+- Response time.
+- Service description.
+- Applicable hours.
+- Terms.
+- Disclaimer.
+- Enable/disable.
+- Publish approval.
+
+---
+
+# 16. RUNNING PRODUCT STRIPS
+
+Create multiple elegant running strips if appropriate.
+
+Examples:
+- TAQVION HMS • SPECIALIZED HOSPITAL SOFTWARE • PREMIUM IMPLEMENTATION
+- RECEPTION • DOCTOR • LABORATORY • PHARMACY • BILLING
+- ONE PRODUCT • MULTIPLE VERIFIED HOSPITAL WORKFLOWS
+
+All module names must come from verified CMS content.
+
+Controls:
+- Pause.
+- Speed presets.
+- Direction.
+- Color.
+- Visibility.
+- Text.
+- Order.
+- Mobile fallback.
+
+No aggressive scrolling.
+
+No flashing text.
+
+---
+
+# 17. VIDEO SHOWCASE
+
+Create a premium dark navy video section.
+
+Video content slots:
+- Before HMS.
+- After TAQVION HMS.
+- Hospital transformation.
+- TAQVION HMS product introduction.
+- Reception demonstration.
+- Doctor demonstration.
+- Laboratory demonstration.
+- Pharmacy demonstration.
+- Billing demonstration.
+- Other verified workflows.
+
+Use:
+- Custom thumbnails.
+- Actual product screenshots where appropriate.
+- Video modal.
+- Responsive playback.
+- Clear play button.
+- Captions where available.
+- Duration only when known.
+
+Do not fabricate video URLs.
+
+All videos and thumbnails must be editable from admin.
+
+---
+
+# 18. ABOUT TAQVION HMS
+
+Preserve genuine existing company information.
+
+Create a premium light-themed About page.
+
+Include only verified:
+- Company introduction.
+- Product purpose.
+- Founder-approved team information.
+- Actual vision or mission.
+- Product development direction.
+- Contact CTA.
+
+Use software product visuals instead of generic hospital photography.
+
+Do not fabricate achievements, history or customer relationships.
+
+---
+
+# 19. CONTACT AND PERSONAL DEMO
+
+Use supplied contact details, after checking against existing content:
+
+Website:
+https://taqvionhms.site
+
+WhatsApp:
+7487861240
+
+Phone:
+8460768898
+
+Email:
+taqvion91@gmail.com
+
+Create premium CTAs:
+- Request Personal Demo.
+- Discuss Your Hospital Requirements.
+- Request a Quotation.
+- Contact TAQVION.
+
+Enquiry fields:
+- Full name.
+- Hospital name.
+- Designation.
+- Phone.
+- Email.
+- City.
+- Hospital type.
+- Required modules.
+- Message.
+
+Implement backend delivery only when configured and tested.
+
+Do not claim successful email or WhatsApp delivery without verification.
+
+---
+
+# PART 2 — COMPLETE FOUNDER ADMIN PANEL
+
+# 20. ADMIN PANEL IS MANDATORY
+
+Build a separate secure marketing website Admin Panel.
+
+This is not the hospital operational HMS admin.
+
+This admin controls the public TAQVION HMS marketing website.
+
+Do not expose patient records, hospital tenant data or operational HMS databases through this admin.
+
+Suggested route:
+/admin
+
+Follow the existing project architecture.
+
+## Admin sidebar
+
+- Dashboard.
+- Website Settings.
+- Hero Manager.
+- Announcement Strip.
+- Pages.
+- Sections.
+- HMS Panels.
+- Features.
+- Before/After.
+- Screenshots & Media.
+- 3D Software Showcase.
+- Regulations.
+- Pricing.
+- Service Commitments.
+- Guarantee & Terms.
+- Videos.
+- Theme Manager.
+- Navigation.
+- About.
+- Contact.
+- Enquiries.
+- SEO.
+- Publication.
+- Audit History.
+- Admin Access.
+- Settings.
+
+## 21. Founder-controlled authentication
+
+Requirements:
+- Secure login.
+- Founder-controlled access.
+- No public admin registration.
+- Server-side authorization.
+- Protected routes.
+- Protected APIs.
+- Secure session management.
+- No hardcoded credentials.
+- Rate limiting.
+- Audit logging.
+- Optional MFA if supported.
+- Secure password reset.
+- Founder permission to grant/revoke access.
+
+Do not implement client-side-only admin protection.
+
+Do not store privileged credentials in frontend code.
+
+## 22. Admin dashboard
+
+Display real CMS values:
+- Published pages.
+- Draft pages.
+- Published panels.
+- Pending screenshots.
+- Uploaded media.
+- Published videos.
+- Pending regulations.
+- Enquiries.
+- Recent changes.
+- Publication status.
+
+No fake business statistics.
+
+## 23. Website settings
+
+Editable:
+- Website title.
+- Original logo.
+- Favicon.
+- Brand colors.
+- Typography.
+- Default backgrounds.
+- Button styles.
+- Contact details.
+- Global theme.
+- Header.
+- Footer.
+- Default SEO.
+- Social links if supplied.
+
+## 24. Hero manager
+
+Founder can:
+- Edit headline.
+- Edit subtitle.
+- Edit description.
+- Upload actual dashboard screenshots.
+- Replace screenshots.
+- Upload device frame.
+- Upload optional 3D model.
+- Upload static fallback.
+- Change 3D perspective preset.
+- Enable/disable animation.
+- Change animation intensity using safe presets.
+- Change background.
+- Change section theme.
+- Edit CTAs.
+- Preview desktop.
+- Preview tablet.
+- Preview mobile.
+- Save draft.
+- Publish.
+
+## 25. HMS panel manager
+
+Each panel record supports:
+- Name.
+- Slug.
+- Category.
+- Short description.
+- Full description.
+- Target user.
+- Verified features.
+- Workflow steps.
+- Main screenshot.
+- Additional screenshots.
+- Captions.
+- Related panels.
+- Device frame.
+- Section theme.
+- CTA.
+- SEO.
+- Display order.
+- Verification status.
+- Draft/published status.
+
+Actions:
+- Add.
+- Edit.
+- Duplicate.
+- Delete.
+- Reorder.
+- Enable/disable.
+- Upload screenshot.
+- Replace screenshot.
+- Remove screenshot.
+- Preview.
+- Publish.
+- Restore revision.
+
+## 26. Screenshot and media manager
+
+Categories:
+- Hero.
+- Dashboard.
+- Reception.
+- Doctor.
+- Laboratory.
+- Pharmacy.
+- Billing.
+- IPD.
+- OT.
+- Administration.
+- Patient Portal.
+- Teleconsultation.
+- Other verified panels.
+- Mobile screenshots.
+- Before/After.
+- Video thumbnails.
+- Logos.
+- 3D assets.
+
+Support:
+- Upload.
+- Replace.
+- Rename.
+- Delete.
+- Search.
+- Filter.
+- Reorder.
+- Alt text.
+- Caption.
+- Dimensions.
+- File size.
+- Preview.
+- Featured screenshot.
+
+Validate file types, sizes and authorization.
+
+Protect confidential hospital information.
+
+## 27. Before/After manager
+
+Editable:
+- Section title.
+- Before points.
+- After points.
+- Before image.
+- Actual after screenshot.
+- Section colors.
+- Layout.
+- Order.
+- Visibility.
+- Publication status.
+
+## 28. Regulation manager
+
+Founder can:
+- Add regulation.
+- Edit title.
+- Select jurisdiction.
+- Select document type.
+- Set legal status.
+- Add accurate summary.
+- Add applicability.
+- Add official source URL.
+- Add document date.
+- Add last reviewed date.
+- Add disclaimer.
+- Assign related HMS panels.
+- Mark as pending legal review.
+- Approve publication.
+- Update.
+- Archive.
+- Mark superseded.
+
+No regulation should automatically become public.
+
+## 29. Pricing manager
+
+Editable:
+- Starting price.
+- Currency.
+- Price description.
+- GST note.
+- Inclusion list.
+- Exclusion list.
+- Customization terms.
+- Hosting terms.
+- Support terms.
+- CTA.
+- Visibility.
+- Publication status.
+
+Initial Founder-provided price:
+₹1,50,000 onwards.
+
+## 30. Service commitment manager
+
+Editable:
+- Service title.
+- Response time.
+- Service hours.
+- Applicable request type.
+- Support package.
+- Terms.
+- Exceptions.
+- Disclaimer.
+- CTA.
+- Visibility.
+- Publication status.
+
+Initial proposed commitment:
+Six-hour response, subject to Founder confirmation of scope.
+
+## 31. Guarantee and terms manager
+
+Editable:
+- Commitment headline.
+- Scope.
+- Deliverables.
+- Acceptance criteria.
+- Warranty duration.
+- Exclusions.
+- Change-request terms.
+- Support conditions.
+- Legal disclaimer.
+- Publication status.
+
+Do not publish undefined guarantees.
+
+## 32. Announcement strip manager
+
+Editable:
+- Text.
+- Multiple messages.
+- Order.
+- Speed preset.
+- Background.
+- Text color.
+- Link.
+- Pause behavior.
+- Visibility.
+- Draft/published status.
+
+## 33. Video manager
+
+Editable:
+- Title.
+- Description.
+- Video upload.
+- Supported external URL.
+- Thumbnail.
+- Duration.
+- Category.
+- Display order.
+- Visibility.
+- Publication status.
+
+## 34. Theme manager
+
+Global controls:
+- Primary color.
+- Accent color.
+- Heading color.
+- Body text.
+- Background.
+- Typography.
+- Buttons.
+- Cards.
+- Border.
+- Radius.
+- Shadows.
+- Spacing presets.
+
+Section-level theme controls:
+- White.
+- Soft blue.
+- Dark navy.
+- Custom validated brand-compatible color.
+
+Include:
+- Desktop preview.
+- Tablet preview.
+- Mobile preview.
+- Reset.
+- Draft.
+- Publish.
+- Rollback.
+
+## 35. Page and section manager
+
+Founder can:
+- Create page.
+- Edit page.
+- Duplicate page.
+- Delete page.
+- Reorder page.
+- Edit slug.
+- Enable/disable page.
+- Add section.
+- Edit section.
+- Reorder section.
+- Duplicate section.
+- Delete section.
+- Change theme.
+- Change layout.
+- Preview.
+- Publish.
+
+Supported structured sections:
+- Hero.
+- Announcement strip.
+- Software showcase.
+- Panel detail.
+- Feature grid.
+- Before/After.
+- Regulation card.
+- Pricing.
+- Service commitment.
+- Guarantee.
+- Video gallery.
+- FAQ.
+- CTA.
+- Contact.
+
+## 36. Navigation manager
+
+Editable:
+- Header menu.
+- Footer menu.
+- Dropdowns.
+- Labels.
+- Destinations.
+- Order.
+- Visibility.
+- CTA buttons.
+
+## 37. Enquiry manager
+
+Fields:
+- Name.
+- Hospital.
+- Designation.
+- Phone.
+- Email.
+- City.
+- Requirement.
+- Message.
+- Date.
+- Status.
+
+Statuses:
+- New.
+- Contacted.
+- Demo scheduled.
+- In discussion.
+- Quotation requested.
+- Closed.
+- Archived.
+
+Actions:
+- Search.
+- Filter.
+- Add internal note.
+- Update status.
+- Archive.
+- Export if authorized.
+- Delete with confirmation.
+
+## 38. SEO manager
+
+Editable:
+- Page title.
+- Meta description.
+- Canonical URL.
+- Open Graph image.
+- Search visibility.
+- Sitemap settings.
+- Social preview.
+- Structured data where accurate.
+
+Do not use misleading SEO claims.
+
+## 39. Publication workflow
+
+Mandatory workflow:
+
+1. Edit.
+2. Save draft.
+3. Preview.
+4. Validate.
+5. Confirm.
+6. Publish.
+7. Record audit event.
+
+Support:
+- Draft mode.
+- Published mode.
+- Version history.
+- Rollback.
+- Unsaved changes warning.
+- Delete confirmation.
+- Publication confirmation.
+- Error feedback.
+- Success feedback.
+
+## 40. Admin audit and backup
+
+Track:
+- Admin user.
+- Action.
+- Content item.
+- Timestamp.
+- Revision.
+- Publication event.
+
+Provide appropriate CMS backup and restoration support.
+
+Do not claim automated backup unless configured and tested.
+
+---
+
+# PART 3 — TECHNICAL IMPLEMENTATION
+
+## 41. Inspect existing stack first
+
+Audit:
+- Existing framework.
+- Components.
+- Routes.
+- Styling.
+- Assets.
+- Authentication.
+- Database.
+- Hosting.
+- Existing functionality.
+- Existing HMS information.
+- Existing deployment configuration.
+
+Preserve the existing stack where appropriate.
+
+Do not migrate unnecessarily.
+
+Do not break working functionality.
+
+## 42. CMS data structure
+
+Adapt to the existing architecture.
+
+Possible entities:
+- website_settings.
+- website_pages.
+- website_sections.
+- website_panels.
+- website_features.
+- website_media.
+- website_videos.
+- website_regulations.
+- website_pricing.
+- website_service_commitments.
+- website_guarantees.
+- website_announcements.
+- website_enquiries.
+- website_themes.
+- website_navigation.
+- website_revisions.
+- website_admin_roles.
+- website_audit_logs.
+
+Implement appropriate:
+- Validation.
+- Relationships.
+- Server-side authorization.
+- Draft/published status.
+- Timestamps.
+- Secure storage.
+- Row-level security where applicable.
+- Private data separation.
+
+Do not destructively modify operational HMS databases.
+
+## 43. Responsive experience
+
+Desktop:
+- Premium enterprise layout.
+- Actual HMS software screenshots.
+- Subtle 3D depth.
+- Strong typography.
+
+Tablet:
+- Balanced product layout.
+- Responsive panel navigation.
+
+Mobile:
+- Lightweight software presentation.
+- Static fallback.
+- Readable screenshots.
+- Touch-friendly navigation.
+- Accessible buttons.
+- No heavy unnecessary 3D.
+
+## 44. Performance
+
+- Optimize screenshots.
+- Preserve text readability.
+- Lazy-load media.
+- Avoid unnecessary WebGL.
+- Prevent layout shifts.
+- Use reduced-motion support.
+- Provide graceful fallbacks.
+- Avoid loading all screenshots simultaneously.
+- Avoid excessive animation.
+- Optimize video thumbnails.
+
+## 45. Accessibility
+
+- Keyboard navigation.
+- Visible focus.
+- Accessible contrast.
+- Semantic headings.
+- Alt text.
+- Accessible tabs.
+- Accessible modals.
+- Pause control for running strips.
+- Reduced-motion support.
+- Screen-reader-friendly admin forms.
+
+## 46. SEO
+
+Use genuine product positioning.
+
+Suggested page title:
+
+TAQVION HMS | Premium Hospital Management Software
+
+Suggested description:
+
+Explore TAQVION HMS, a specialized hospital management software platform designed to organize hospital departments, patient workflows and everyday operations.
+
+Do not add unverified claims such as:
+- India's number one HMS.
+- Government approved HMS.
+- Fully compliant HMS.
+- Best HMS in India.
+- Guaranteed automation.
+
+---
+
+# PART 4 — TESTING AND ACCEPTANCE
+
+## 47. Public website testing
+
+Verify:
+- Existing routes preserved.
+- Hero contains actual HMS software.
+- No hospital building images.
+- No generic hospital room images.
+- All panel sections use actual software screenshots.
+- Panel information is verified.
+- Before/After section works.
+- 3D effect works.
+- Mobile fallback works.
+- Announcement strip works.
+- Pause control works.
+- Regulation sources work.
+- Disclaimer displays correctly.
+- Pricing displays correctly.
+- Six-hour claim remains unpublished until approved.
+- Video modal works.
+- Navigation works.
+- Contact links work.
+- Enquiry submission works when configured.
+- Mobile layout works.
+- Tablet layout works.
+- Desktop layout works.
+- No broken images.
+- No dead buttons.
+- No console errors.
+- No fake statistics.
+- No confidential patient information.
+
+## 48. Admin panel testing
+
+Verify:
+- Login.
+- Unauthorized access rejection.
+- Founder permissions.
+- Hero editing.
+- Screenshot upload.
+- Screenshot replacement.
+- Panel editing.
+- Feature editing.
+- Before/After editing.
+- Regulation editing.
+- Pricing editing.
+- Service commitment editing.
+- Announcement strip editing.
+- Video editing.
+- Theme editing.
+- Light/dark section switching.
+- Page management.
+- Navigation editing.
+- Contact editing.
+- Enquiry management.
+- Preview.
+- Draft saving.
+- Publishing.
+- Rollback.
+- Audit history.
+- Invalid upload rejection.
+- Unauthorized API rejection.
+
+Run actual:
+- Existing tests.
+- Linting.
+- Type checking.
+- Production build.
+- Responsive inspection.
+- Accessibility checks.
+
+Do not claim a test passed unless it was executed.
+
+---
+
+# FINAL NON-NEGOTIABLE REQUIREMENTS
+
+1. Upgrade my existing Google AI Studio project.
+2. Preserve genuine existing functionality.
+3. Remove hospital building imagery.
+4. Remove generic hospital room photography.
+5. Use actual TAQVION HMS software screenshots.
+6. Create realistic 3D software presentation.
+7. Keep the website primarily light.
+8. Use selected premium dark navy sections.
+9. Create a powerful Before HMS / After HMS transformation section.
+10. Create panel-wise verified product storytelling.
+11. Add a premium editable running announcement strip.
+12. Add verified healthcare regulatory updates with official sources and disclaimers.
+13. Do not claim software is mandatory without verified legal basis.
+14. Highlight the Founder-provided ₹1,50,000 starting project price.
+15. Explain premium value without inventing inclusions.
+16. Add clearly defined commitment and guarantee terms.
+17. Add the proposed six-hour service commitment only after confirming its exact scope.
+18. Create a premium product video section.
+19. Build the complete secure Founder Admin Panel.
+20. Allow all marketing website content to be edited without source-code changes.
+21. Allow screenshot and video uploads.
+22. Allow section-wise light/dark theme control.
+23. Allow pricing, regulations, announcements and service commitments to be managed.
+24. Allow draft, preview, publish and rollback.
+25. Protect Founder admin access.
+26. Do not expose patient information.
+27. Do not fabricate product functionality.
+28. Do not copy Zoho branding or content.
+29. Deliver an original TAQVION enterprise identity.
+30. Do not stop at a design concept.
+
+FINAL BRAND EXPERIENCE:
+
+WHEN A DOCTOR OPENS TAQVIONHMS.SITE, THEY SHOULD IMMEDIATELY SEE A PREMIUM, SPECIALIZED HOSPITAL SOFTWARE PRODUCT.
+
+THE WEBSITE SHOULD SHOW THE ACTUAL SOFTWARE, ACTUAL PANELS, VERIFIED WORKFLOWS, CLEAR VALUE, TRANSPARENT PRICING AND A SERIOUS IMPLEMENTATION COMMITMENT.
+
+MAKE TAQVION HMS LOOK LIKE A PREMIUM ENTERPRISE SOFTWARE PRODUCT — NOT A HOSPITAL BUILDING WEBSITE AND NOT A GENERIC SOFTWARE TEMPLATE.
+
+Start by auditing the existing Google AI Studio project, then implement these changes directly in the existing website and build the complete Founder Admin Panel.

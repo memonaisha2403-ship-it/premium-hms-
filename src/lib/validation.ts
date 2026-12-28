@@ -25,7 +25,7 @@ export const LIMITS = {
 export const EMAIL_REGEX = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 export const SLUG_REGEX = /^[a-z0-9-]+$/;
 export const SAFE_ID_REGEX = /^[a-zA-Z0-9_-]+$/;
-export const SAFE_MEDIA_URL_REGEX = /^(https:\/\/.*|\/src\/assets\/.*)$/;
+export const SAFE_MEDIA_URL_REGEX = /^(https:\/\/.*|\/src\/assets\/.*|\/assets\/.*)$/;
 
 export function makeSlug(input: string): string {
   return input

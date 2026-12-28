@@ -201,7 +201,7 @@ service cloud.firestore {
       return data.keys().hasAll(['label', 'url', 'category', 'altText', 'uploadedBy', 'createdAt'])
         && data.keys().hasOnly(['label', 'url', 'category', 'altText', 'uploadedBy', 'createdAt'])
         && isValidString(data.label, 2, 120)
-        && isValidString(data.url, 5, 500) && (data.url.matches('^https://.*$') || data.url.matches('^/src/assets/.*$'))
+        && isValidString(data.url, 5, 500) && (data.url.matches('^https://.*$') || data.url.matches('^/src/assets/.*$') || data.url.matches('^/assets/.*$'))
         && isValidString(data.category, 1, 60)
         && isValidString(data.altText, 1, 240)
         && isValidString(data.uploadedBy, 1, 128)
@@ -222,7 +222,7 @@ service cloud.firestore {
         && data.keys().hasOnly([
           'hospitalName', 'contactPerson', 'designation', 'phone', 'email',
           'city', 'hospitalType', 'bedsCount', 'doctorsCount', 'interestedModules',
-          'message', 'inquiryType', 'consentAccepted', 'status', 'createdAt'
+          'message', 'inquiryType', 'consentAccepted', 'status', 'internalNote', 'createdAt'
         ])
         && isValidString(data.hospitalName, 2, 160)
         && isValidString(data.contactPerson, 2, 120)
@@ -238,9 +238,10 @@ service cloud.firestore {
         && isValidOptionalString(data, 'doctorsCount', 40)
         && (!('interestedModules' in data) || isValidModulesList(data.interestedModules))
         && isValidOptionalString(data, 'message', 2000)
+        && isValidOptionalString(data, 'internalNote', 1000)
         && data.inquiryType in ['demo', 'pricing', 'partnership', 'sales', 'investor', 'technology']
         && data.consentAccepted is bool
-        && data.status in ['new', 'contacted', 'scheduled', 'closed']
+        && data.status in ['new', 'contacted', 'scheduled', 'in_discussion', 'quotation_requested', 'closed', 'archived']
         && data.createdAt is timestamp;
     }
 
@@ -254,6 +255,95 @@ service cloud.firestore {
         && isValidString(data.resourceId, 1, 128)
         && isValidString(data.summary, 2, 500)
         && data.createdAt is timestamp;
+    }
+
+    function isValidBoundedStringList(listVal, maxItems) {
+      return listVal is list
+        && listVal.size() <= maxItems
+        && (listVal.size() == 0 || listVal[0] is string);
+    }
+
+    function isValidAnnouncement(data) {
+      return data.keys().hasAll(['text', 'sortOrder', 'enabled', 'status', 'updatedBy', 'updatedAt'])
+        && data.keys().hasOnly(['text', 'linkUrl', 'sortOrder', 'enabled', 'status', 'updatedBy', 'updatedAt'])
+        && isValidString(data.text, 2, 240)
+        && isValidOptionalString(data, 'linkUrl', 300)
+        && data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 999
+        && data.enabled is bool
+        && data.status in ['draft', 'published']
+        && isValidString(data.updatedBy, 1, 128)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidRegulation(data) {
+      return data.keys().hasAll(['title', 'jurisdiction', 'legalStatus', 'summary', 'status', 'updatedBy', 'updatedAt'])
+        && data.keys().hasOnly([
+          'title', 'jurisdiction', 'documentType', 'legalStatus', 'category',
+          'summary', 'applicability', 'sourceUrl', 'secondarySourceUrl',
+          'publicationDate', 'lastReviewedDate', 'disclaimer', 'relatedPanels',
+          'status', 'updatedBy', 'updatedAt'
+        ])
+        && isValidString(data.title, 4, 220)
+        && isValidString(data.jurisdiction, 2, 100)
+        && isValidOptionalString(data, 'documentType', 100)
+        && data.legalStatus in ['Proposed', 'Passed', 'Notified', 'In force', 'Superseded']
+        && isValidOptionalString(data, 'category', 80)
+        && isValidString(data.summary, 10, 2500)
+        && isValidOptionalString(data, 'applicability', 1200)
+        && isValidOptionalString(data, 'sourceUrl', 1000)
+        && isValidOptionalString(data, 'secondarySourceUrl', 1000)
+        && isValidOptionalString(data, 'publicationDate', 60)
+        && isValidOptionalString(data, 'lastReviewedDate', 60)
+        && isValidOptionalString(data, 'disclaimer', 1000)
+        && (!('relatedPanels' in data) || isValidBoundedStringList(data.relatedPanels, 15))
+        && data.status in ['draft', 'published', 'archived']
+        && isValidString(data.updatedBy, 1, 128)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidWebsiteConfig(data) {
+      return data.keys().hasAll(['sectionKey', 'enabled', 'status', 'updatedBy', 'updatedAt'])
+        && data.keys().hasOnly([
+          'sectionKey', 'headline', 'subheading', 'body', 'accentLabel',
+          'primaryUrl', 'secondaryUrl', 'disclaimer', 'themeVariant',
+          'speedPreset', 'enabled', 'items', 'secondaryItems',
+          'status', 'updatedBy', 'updatedAt'
+        ])
+        && isValidString(data.sectionKey, 2, 60)
+        && isValidOptionalString(data, 'headline', 240)
+        && isValidOptionalString(data, 'subheading', 600)
+        && isValidOptionalString(data, 'body', 4000)
+        && isValidOptionalString(data, 'accentLabel', 120)
+        && isValidOptionalString(data, 'primaryUrl', 500)
+        && isValidOptionalString(data, 'secondaryUrl', 500)
+        && isValidOptionalString(data, 'disclaimer', 1200)
+        && (!('themeVariant' in data) || data.themeVariant in ['light', 'soft_blue', 'navy'])
+        && (!('speedPreset' in data) || data.speedPreset in ['slow', 'normal', 'relaxed'])
+        && data.enabled is bool
+        && (!('items' in data) || isValidBoundedStringList(data.items, 20))
+        && (!('secondaryItems' in data) || isValidBoundedStringList(data.secondaryItems, 20))
+        && data.status in ['draft', 'published']
+        && isValidString(data.updatedBy, 1, 128)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidVideoItem(data) {
+      return data.keys().hasAll(['title', 'category', 'sortOrder', 'status', 'updatedBy', 'updatedAt'])
+        && data.keys().hasOnly([
+          'title', 'description', 'videoUrl', 'thumbnailUrl', 'durationLabel',
+          'category', 'startTimeSeconds', 'sortOrder', 'status', 'updatedBy', 'updatedAt'
+        ])
+        && isValidString(data.title, 2, 180)
+        && isValidOptionalString(data, 'description', 800)
+        && isValidOptionalString(data, 'videoUrl', 500)
+        && isValidOptionalString(data, 'thumbnailUrl', 500)
+        && isValidOptionalString(data, 'durationLabel', 40)
+        && isValidString(data.category, 1, 60)
+        && (!('startTimeSeconds' in data) || (data.startTimeSeconds is number && data.startTimeSeconds >= 0 && data.startTimeSeconds <= 36000))
+        && data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 999
+        && data.status in ['draft', 'published']
+        && isValidString(data.updatedBy, 1, 128)
+        && data.updatedAt is timestamp;
     }
 
     // ---------- Collection Rules ----------
@@ -431,7 +521,7 @@ service cloud.firestore {
         && isValidDemoRequest(incoming())
         && isAdmin()
         && incoming().createdAt == existing().createdAt
-        && incoming().diff(existing()).affectedKeys().hasOnly(['status']);
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'internalNote']);
       allow delete: if isValidId(requestId) && isSuperAdmin();
     }
 
@@ -447,6 +537,93 @@ service cloud.firestore {
         && incoming().createdAt == request.time;
       allow update: if false;
       allow delete: if false;
+    }
+
+    // Top running announcement strip messages
+    match /announcements/{announcementId} {
+      allow get: if isValidId(announcementId) && (existing().status == 'published' || isAdmin());
+      allow list: if resource.data.status == 'published' || isAdmin();
+      allow create: if isValidId(announcementId)
+        && isEditorOrSuperAdmin()
+        && isValidAnnouncement(incoming())
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(announcementId)
+        && isValidAnnouncement(incoming())
+        && isEditorOrSuperAdmin()
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'text', 'linkUrl', 'sortOrder', 'enabled', 'status', 'updatedBy', 'updatedAt'
+        ]);
+      allow delete: if isValidId(announcementId) && isSuperAdmin();
+    }
+
+    // Educational healthcare regulations & legislative updates
+    match /regulations/{regulationId} {
+      allow get: if isValidId(regulationId) && (existing().status == 'published' || isAdmin());
+      allow list: if resource.data.status == 'published' || isAdmin();
+      allow create: if isValidId(regulationId)
+        && isEditorOrSuperAdmin()
+        && isValidRegulation(incoming())
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(regulationId)
+        && isValidRegulation(incoming())
+        && isEditorOrSuperAdmin()
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'jurisdiction', 'documentType', 'legalStatus', 'category',
+          'summary', 'applicability', 'sourceUrl', 'secondarySourceUrl',
+          'publicationDate', 'lastReviewedDate', 'disclaimer', 'relatedPanels',
+          'status', 'updatedBy', 'updatedAt'
+        ]);
+      allow delete: if isValidId(regulationId) && isSuperAdmin();
+    }
+
+    // Structured section configs (pricing, before_after, service_commitment, guarantee, hero, theme, announcement_settings)
+    match /website_configs/{configId} {
+      allow get: if isValidId(configId) && (existing().status == 'published' || isAdmin());
+      allow list: if resource.data.status == 'published' || isAdmin();
+      allow create: if isValidId(configId)
+        && isEditorOrSuperAdmin()
+        && isValidWebsiteConfig(incoming())
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(configId)
+        && isValidWebsiteConfig(incoming())
+        && isEditorOrSuperAdmin()
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'sectionKey', 'headline', 'subheading', 'body', 'accentLabel',
+          'primaryUrl', 'secondaryUrl', 'disclaimer', 'themeVariant',
+          'speedPreset', 'enabled', 'items', 'secondaryItems',
+          'status', 'updatedBy', 'updatedAt'
+        ]);
+      allow delete: if isValidId(configId) && isSuperAdmin();
+    }
+
+    // CMS-managed product showcase videos
+    match /video_items/{videoId} {
+      allow get: if isValidId(videoId) && (existing().status == 'published' || isAdmin());
+      allow list: if resource.data.status == 'published' || isAdmin();
+      allow create: if isValidId(videoId)
+        && isEditorOrSuperAdmin()
+        && isValidVideoItem(incoming())
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(videoId)
+        && isValidVideoItem(incoming())
+        && isEditorOrSuperAdmin()
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'description', 'videoUrl', 'thumbnailUrl', 'durationLabel',
+          'category', 'startTimeSeconds', 'sortOrder', 'status', 'updatedBy', 'updatedAt'
+        ]);
+      allow delete: if isValidId(videoId) && isSuperAdmin();
     }
   }
 }
