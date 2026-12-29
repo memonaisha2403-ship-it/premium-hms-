@@ -336,19 +336,77 @@ export function resolvePlaybackUrl(url: string, version?: number): string {
   }
 }
 
-export function formatStorageError(err: unknown): string {
-  const code =
-    typeof err === 'object' && err !== null && 'code' in err
-      ? String((err as { code?: unknown }).code)
-      : '';
+export type StorageBucketStatus = 'idle' | 'checking' | 'ready' | 'not-found' | 'unknown';
+
+/**
+ * Probes the configured Firebase Storage bucket endpoint.
+ * HTTP 404 means Storage has not been activated yet in Firebase Console.
+ * HTTP 200/401/403 means the bucket exists and is reachable.
+ */
+export async function probeStorageBucket(bucket?: string): Promise<'ready' | 'not-found' | 'unknown'> {
+  const cleanBucket = (bucket || '').trim();
+  if (!cleanBucket) return 'not-found';
+  try {
+    const res = await fetch(
+      `https://firebasestorage.googleapis.com/v0/b/${encodeURIComponent(cleanBucket)}/o?maxResults=1`,
+      { method: 'GET' }
+    );
+    if (res.status === 404) return 'not-found';
+    if (res.status === 200 || res.status === 401 || res.status === 403) return 'ready';
+    return 'unknown';
+  } catch {
+    return 'unknown';
+  }
+}
+
+function getStorageErrorDetails(err: unknown): { code: string; message: string; serverResponse: string } {
+  if (typeof err !== 'object' || err === null) {
+    return { code: '', message: String(err || ''), serverResponse: '' };
+  }
+  const obj = err as {
+    code?: unknown;
+    message?: unknown;
+    customData?: { serverResponse?: unknown };
+  };
+  return {
+    code: typeof obj.code === 'string' ? obj.code : '',
+    message: typeof obj.message === 'string' ? obj.message : '',
+    serverResponse:
+      typeof obj.customData?.serverResponse === 'string' ? obj.customData.serverResponse : '',
+  };
+}
+
+export function isBucketMissingError(err: unknown): boolean {
+  const { code, message, serverResponse } = getStorageErrorDetails(err);
+  if (code === 'storage/bucket-not-found' || code === 'storage/project-not-found') {
+    return true;
+  }
+  const combined = `${message} ${serverResponse}`.toLowerCase();
+  return (
+    combined.includes('"code": 404') ||
+    combined.includes('"code":404') ||
+    combined.includes('not found') ||
+    combined.includes('does not exist') ||
+    combined.includes('bucket')
+  );
+}
+
+export function formatStorageError(
+  err: unknown,
+  options?: { projectId?: string; storageBucket?: string }
+): string {
+  const { code, message, serverResponse } = getStorageErrorDetails(err);
+  const projectLabel = options?.projectId || 'steam-potential-8cbh2';
+  const bucketLabel = options?.storageBucket || `${projectLabel}.firebasestorage.app`;
+
   if (code === 'storage/canceled') {
     return 'Upload cancelled. Your existing published video remains active.';
   }
   if (code === 'storage/unauthorized') {
-    return 'Storage permission denied. Enable Firebase Storage and publish storage.rules from Firebase Console -> Storage -> Rules.';
+    return `Storage permission denied. Confirm you are signed in with a verified admin account and publish storage.rules in Firebase Console -> Storage -> Rules (${projectLabel}).`;
   }
-  if (code === 'storage/bucket-not-found' || code === 'storage/project-not-found') {
-    return 'Firebase Storage bucket is not activated yet. Open Firebase Console -> Storage -> click "Get Started" to enable storage for steam-potential-8cbh2.';
+  if (isBucketMissingError(err)) {
+    return `Firebase Storage bucket (${bucketLabel}) is not activated yet (404 Not Found). Open Firebase Console -> Storage -> click "Get Started" for ${projectLabel} and publish storage.rules — or use the YouTube Link / Direct HTTPS Video URL tab right now (works without Storage). Your previous live video remains active.`;
   }
   if (code === 'storage/retry-limit-exceeded') {
     return 'Upload interrupted due to network instability. Please try again on a stable connection — your existing live video remains active.';
@@ -358,6 +416,13 @@ export function formatStorageError(err: unknown): string {
   }
   if (code === 'storage/invalid-checksum') {
     return 'Upload corrupted in transit. Please retry the upload.';
+  }
+  if (code === 'storage/unknown') {
+    const combined = `${message} ${serverResponse}`.toLowerCase();
+    if (combined.includes('403') || combined.includes('permission') || combined.includes('forbidden')) {
+      return `Upload blocked by Firebase Storage permissions (403). Publish storage.rules in Firebase Console -> Storage -> Rules for ${projectLabel}, or use the YouTube Link / Direct HTTPS Video URL tab. Your previous live video remains active.`;
+    }
+    return `Direct file upload failed (storage/unknown) on ${bucketLabel}. This usually happens when Firebase Storage is not enabled yet in Firebase Console, storage.rules are unpublished, or CORS blocks browser uploads from this domain. Enable Storage in Firebase Console -> Storage -> Get Started, or switch to the YouTube Link / Direct HTTPS Video URL tab to update the video immediately. Your previous live video remains active.`;
   }
   const detail = code ? ` (${code})` : '';
   return `Video upload failed${detail}. Your previous live video remains active.`;

@@ -34,12 +34,14 @@ import {
   X,
 } from 'lucide-react';
 import { db, storage } from '../../lib/firebase';
+import firebaseConfig from '../../../firebase-applet-config.json';
 import { VideoItemRecord } from '../../lib/cmsContext';
 import { makeSlug, truncate } from '../../lib/validation';
 import {
   DEFAULT_VIDEO_SECTIONS,
   DefaultVideoSection,
   MAX_VIDEO_SIZE_MB,
+  StorageBucketStatus,
   VideoSourceType,
   captureVideoThumbnailBlob,
   extractYouTubeId,
@@ -48,7 +50,9 @@ import {
   getMimeTypeForVideo,
   getYouTubeEmbedUrl,
   getYouTubeThumbnailUrl,
+  isBucketMissingError,
   isValidVideoUrl,
+  probeStorageBucket,
   resolvePlaybackUrl,
   sanitizeStorageFileName,
   validateThumbnailFile,
@@ -239,9 +243,25 @@ export const VideoManagementTab: React.FC<VideoManagementTabProps> = ({
   const [uploadProgress, setUploadProgress] = useState<number>(0);
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState('');
+  const [storageStatus, setStorageStatus] = useState<StorageBucketStatus>('idle');
   const [thumbBusy, setThumbBusy] = useState(false);
   const [saving, setSaving] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
+
+  const storageErrorOptions = useMemo(
+    () => ({
+      projectId: firebaseConfig.projectId,
+      storageBucket: firebaseConfig.storageBucket,
+    }),
+    []
+  );
+
+  const checkStorageAvailability = useCallback(async () => {
+    setStorageStatus('checking');
+    const result = await probeStorageBucket(firebaseConfig.storageBucket);
+    setStorageStatus(result);
+    return result;
+  }, []);
 
   // Modals
   const [previewModal, setPreviewModal] = useState<{
@@ -313,6 +333,12 @@ export const VideoManagementTab: React.FC<VideoManagementTabProps> = ({
     };
   }, []);
 
+  useEffect(() => {
+    if (replaceOpen && sourceMode === 'upload' && storageStatus === 'idle') {
+      void checkStorageAvailability();
+    }
+  }, [replaceOpen, sourceMode, storageStatus, checkStorageAvailability]);
+
   const loadHistory = useCallback(async (sectionKey: string) => {
     setHistoryLoading(true);
     try {
@@ -353,10 +379,20 @@ export const VideoManagementTab: React.FC<VideoManagementTabProps> = ({
     setSourceMode('upload');
   };
 
-  const handleStartUpload = () => {
+  const handleStartUpload = async () => {
     if (!canEdit) return setErrorMsg('Editor or Super Admin role required to upload videos.');
     if (!selectedFile) return setUploadError('Select a video file first.');
     setUploadError('');
+
+    // Pre-check whether Firebase Storage bucket is activated to avoid cryptic storage/unknown errors
+    const probeResult = await checkStorageAvailability();
+    if (probeResult === 'not-found') {
+      setUploadError(
+        formatStorageError({ code: 'storage/bucket-not-found' }, storageErrorOptions)
+      );
+      return;
+    }
+
     setUploading(true);
     setUploadProgress(0);
 
@@ -376,9 +412,15 @@ export const VideoManagementTab: React.FC<VideoManagementTabProps> = ({
         setUploadProgress(pct);
       },
       (error) => {
+        console.error('Firebase Storage video upload failed:', error);
         setUploading(false);
         uploadTaskRef.current = null;
-        setUploadError(formatStorageError(error));
+        if (isBucketMissingError(error)) {
+          setStorageStatus('not-found');
+        } else {
+          void checkStorageAvailability();
+        }
+        setUploadError(formatStorageError(error, storageErrorOptions));
       },
       async () => {
         try {
@@ -389,9 +431,10 @@ export const VideoManagementTab: React.FC<VideoManagementTabProps> = ({
           uploadTaskRef.current = null;
           showToast('Upload complete. Preview your video and click Save & Publish to go live.');
         } catch (err) {
+          console.error('Firebase Storage getDownloadURL failed:', err);
           setUploading(false);
           uploadTaskRef.current = null;
-          setUploadError(formatStorageError(err));
+          setUploadError(formatStorageError(err, storageErrorOptions));
         }
       }
     );
@@ -430,7 +473,9 @@ export const VideoManagementTab: React.FC<VideoManagementTabProps> = ({
       setDraftThumbUrl(url);
       showToast('Custom thumbnail uploaded. Click Save & Publish to apply.');
     } catch (err) {
-      setUploadError(formatStorageError(err));
+      console.error('Firebase Storage thumbnail upload failed:', err);
+      if (isBucketMissingError(err)) setStorageStatus('not-found');
+      setUploadError(formatStorageError(err, storageErrorOptions));
     } finally {
       setThumbBusy(false);
     }
@@ -459,9 +504,20 @@ export const VideoManagementTab: React.FC<VideoManagementTabProps> = ({
       setDraftThumbUrl(url);
       showToast('Thumbnail captured automatically and uploaded.');
     } catch (err) {
-      setUploadError(
-        err instanceof Error ? err.message : 'Unable to capture thumbnail from this video.'
-      );
+      console.error('Thumbnail auto-capture/upload failed:', err);
+      const hasStorageCode =
+        typeof err === 'object' &&
+        err !== null &&
+        'code' in err &&
+        String((err as { code?: unknown }).code).startsWith('storage/');
+      if (hasStorageCode) {
+        if (isBucketMissingError(err)) setStorageStatus('not-found');
+        setUploadError(formatStorageError(err, storageErrorOptions));
+      } else {
+        setUploadError(
+          err instanceof Error ? err.message : 'Unable to capture thumbnail from this video.'
+        );
+      }
     } finally {
       setThumbBusy(false);
     }
@@ -1144,6 +1200,66 @@ export const VideoManagementTab: React.FC<VideoManagementTabProps> = ({
 
               {sourceMode === 'upload' && (
                 <div className="space-y-4">
+                  {storageStatus === 'not-found' && (
+                    <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950 space-y-2.5 leading-relaxed">
+                      <div className="flex items-start gap-2">
+                        <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
+                        <div className="space-y-1">
+                          <p className="font-semibold">
+                            Firebase Storage is not activated yet for{' '}
+                            <span className="font-mono">{firebaseConfig.projectId}</span>
+                          </p>
+                          <p className="text-amber-900">
+                            Bucket <span className="font-mono">{firebaseConfig.storageBucket}</span>{' '}
+                            returned 404 Not Found, which causes direct uploads to fail with{' '}
+                            <span className="font-mono">storage/unknown</span>. To enable direct
+                            MP4/WebM/MOV uploads, open Firebase Console &rarr; Storage &rarr; click{' '}
+                            <strong>Get Started</strong> and publish{' '}
+                            <span className="font-mono">storage.rules</span>. Or update this video
+                            right now using a YouTube or direct HTTPS link (saved straight to
+                            Firestore).
+                          </p>
+                        </div>
+                      </div>
+                      <div className="flex flex-wrap gap-2 pl-6">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSourceMode('youtube');
+                            setUploadError('');
+                          }}
+                          className="px-3 py-1.5 rounded-lg bg-[#020B2D] text-white font-semibold cursor-pointer"
+                        >
+                          Use YouTube Link
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSourceMode('url');
+                            setUploadError('');
+                          }}
+                          className="px-3 py-1.5 rounded-lg bg-white border border-amber-300 text-[#020B2D] font-semibold cursor-pointer"
+                        >
+                          Use Direct HTTPS URL
+                        </button>
+                        <a
+                          href={`https://console.firebase.google.com/project/${firebaseConfig.projectId}/storage`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="px-3 py-1.5 rounded-lg bg-white border border-amber-300 text-amber-900 font-semibold hover:bg-amber-100"
+                        >
+                          Open Firebase Storage Console
+                        </a>
+                        <button
+                          type="button"
+                          onClick={() => void checkStorageAvailability()}
+                          className="px-3 py-1.5 rounded-lg bg-white border border-amber-300 text-amber-900 font-semibold cursor-pointer"
+                        >
+                          Recheck Storage
+                        </button>
+                      </div>
+                    </div>
+                  )}
                   <div
                     onDragOver={(e) => {
                       e.preventDefault();
@@ -1312,8 +1428,32 @@ export const VideoManagementTab: React.FC<VideoManagementTabProps> = ({
               )}
 
               {uploadError && (
-                <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 leading-relaxed">
-                  {uploadError}
+                <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 leading-relaxed space-y-2.5">
+                  <p>{uploadError}</p>
+                  {sourceMode === 'upload' && (
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSourceMode('youtube');
+                          setUploadError('');
+                        }}
+                        className="px-3 py-1.5 rounded-lg bg-[#020B2D] text-white font-semibold cursor-pointer"
+                      >
+                        Switch to YouTube Link
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSourceMode('url');
+                          setUploadError('');
+                        }}
+                        className="px-3 py-1.5 rounded-lg bg-white border border-red-200 text-[#020B2D] font-semibold cursor-pointer"
+                      >
+                        Switch to Direct HTTPS URL
+                      </button>
+                    </div>
+                  )}
                 </div>
               )}
             </div>
