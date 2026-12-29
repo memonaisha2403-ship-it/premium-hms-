@@ -2,6 +2,8 @@ import React, { createContext, useContext, useEffect, useState, useCallback } fr
 import {
   User,
   onAuthStateChanged,
+  sendEmailVerification,
+  signInWithEmailAndPassword,
   signInWithPopup,
   signOut as firebaseSignOut,
 } from 'firebase/auth';
@@ -137,7 +139,11 @@ export interface TestimonialRecord {
   status: 'draft' | 'published';
 }
 
-export const BOOTSTRAPPED_ADMIN_EMAIL = 'lassi300dryfruit@gmail.com';
+export const BOOTSTRAPPED_ADMIN_EMAIL = 'taqvion91@gmail.com';
+export const BOOTSTRAPPED_ADMIN_EMAILS = [
+  'memonaisha2403@gmail.com',
+  'taqvion91@gmail.com',
+] as const;
 
 interface CmsContextValue {
   user: User | null;
@@ -145,6 +151,9 @@ interface CmsContextValue {
   adminRole: AdminRole;
   isAdmin: boolean;
   signInWithGoogle: () => Promise<void>;
+  signInWithEmail: (email: string, password: string) => Promise<void>;
+  sendVerificationEmail: () => Promise<void>;
+  reloadCurrentUser: () => Promise<void>;
   signOutUser: () => Promise<void>;
 
   homepageContent: SiteContentRecord;
@@ -319,7 +328,12 @@ export const CmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       setAdminRole(null);
       return;
     }
-    if (currentUser.email === BOOTSTRAPPED_ADMIN_EMAIL) {
+    const normalizedEmail = (currentUser.email || '').toLowerCase();
+    if (
+      BOOTSTRAPPED_ADMIN_EMAILS.some(
+        (allowed) => allowed.toLowerCase() === normalizedEmail
+      )
+    ) {
       setAdminRole('super_admin');
       return;
     }
@@ -545,6 +559,23 @@ export const CmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     await signInWithPopup(auth, googleProvider);
   }, []);
 
+  const signInWithEmail = useCallback(async (email: string, password: string) => {
+    await signInWithEmailAndPassword(auth, email.trim(), password);
+  }, []);
+
+  const sendVerificationEmail = useCallback(async () => {
+    if (!auth.currentUser) throw new Error('No signed-in user.');
+    await sendEmailVerification(auth.currentUser);
+  }, []);
+
+  const reloadCurrentUser = useCallback(async () => {
+    if (!auth.currentUser) return;
+    await auth.currentUser.reload();
+    const refreshed = auth.currentUser;
+    setUser(refreshed);
+    await resolveAdminRole(refreshed);
+  }, [resolveAdminRole]);
+
   const signOutUser = useCallback(async () => {
     await firebaseSignOut(auth);
     setAdminRole(null);
@@ -558,6 +589,9 @@ export const CmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         adminRole,
         isAdmin: adminRole !== null,
         signInWithGoogle,
+        signInWithEmail,
+        sendVerificationEmail,
+        reloadCurrentUser,
         signOutUser,
         homepageContent,
         contactContent,

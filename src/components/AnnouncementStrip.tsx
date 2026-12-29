@@ -22,12 +22,23 @@ export const AnnouncementStrip: React.FC<AnnouncementStripProps> = ({ onNavigate
 
   const handleLinkClick = (url?: string) => {
     if (!url || !onNavigate) return;
-    if (url === '#modules') onNavigate('modules');
-    else if (url === '#pricing') onNavigate('pricing');
-    else if (url === '#demo') onNavigate('demo');
-    else if (url === '#regulations') onNavigate('regulations');
-    else if (url === '#contact') onNavigate('contact');
-    else if (url === '#about') onNavigate('about');
+    const normalized = url.trim().replace(/^#\/?/, '').toLowerCase();
+    const validRoutes: RouteKey[] = [
+      'home',
+      'modules',
+      'workflows',
+      'platform',
+      'regulations',
+      'demo',
+      'pricing',
+      'case-studies',
+      'about',
+      'contact',
+      'admin',
+    ];
+    if (validRoutes.includes(normalized as RouteKey)) {
+      onNavigate(normalized as RouteKey);
+    }
   };
 
   const renderGroup = (suffix: string) => (
@@ -41,7 +52,7 @@ export const AnnouncementStrip: React.FC<AnnouncementStripProps> = ({ onNavigate
           key={`${item.id}-${suffix}`}
           className="inline-flex items-center gap-5 px-5 text-[11px] font-medium tracking-[0.09em] text-white whitespace-nowrap"
         >
-          {item.linkUrl && item.linkUrl.startsWith('#') ? (
+          {item.linkUrl && item.linkUrl.trim().startsWith('#') ? (
             <button
               type="button"
               onClick={() => handleLinkClick(item.linkUrl)}
@@ -49,6 +60,15 @@ export const AnnouncementStrip: React.FC<AnnouncementStripProps> = ({ onNavigate
             >
               {item.text}
             </button>
+          ) : item.linkUrl && /^https:\/\//i.test(item.linkUrl.trim()) ? (
+            <a
+              href={item.linkUrl.trim()}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-[#12D9FF] transition-colors whitespace-nowrap"
+            >
+              {item.text}
+            </a>
           ) : (
             <span>{item.text}</span>
           )}

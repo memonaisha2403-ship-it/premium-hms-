@@ -149,6 +149,9 @@ export const AdminPage: React.FC = () => {
     adminRole,
     isAdmin,
     signInWithGoogle,
+    signInWithEmail,
+    sendVerificationEmail,
+    reloadCurrentUser,
     signOutUser,
     homepageContent,
     contactContent,
@@ -164,6 +167,13 @@ export const AdminPage: React.FC = () => {
   const [notice, setNotice] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
   const [saving, setSaving] = useState(false);
+
+  // Auth login state (verified via Firebase Auth — never hardcoded)
+  const [loginEmail, setLoginEmail] = useState('');
+  const [loginPassword, setLoginPassword] = useState('');
+  const [authBusy, setAuthBusy] = useState(false);
+  const [authError, setAuthError] = useState('');
+  const [authNotice, setAuthNotice] = useState('');
 
   // Admin-loaded collections
   const [leads, setLeads] = useState<LeadRow[]>([]);
@@ -371,6 +381,92 @@ export const AdminPage: React.FC = () => {
     );
   }
 
+  const formatAuthError = (err: unknown): string => {
+    const code =
+      typeof err === 'object' && err !== null && 'code' in err
+        ? String((err as { code?: unknown }).code)
+        : '';
+    if (code === 'auth/operation-not-allowed') {
+      return 'Email/Password sign-in is not enabled yet in Firebase Console. Open Authentication -> Sign-in method -> enable Email/Password, then add your admin user under Users.';
+    }
+    if (
+      code === 'auth/invalid-credential' ||
+      code === 'auth/wrong-password' ||
+      code === 'auth/user-not-found'
+    ) {
+      return 'Invalid email or password. Make sure the account exists under Firebase Console -> Authentication -> Users.';
+    }
+    if (code === 'auth/invalid-email') {
+      return 'Please enter a valid email address.';
+    }
+    if (code === 'auth/too-many-requests') {
+      return 'Too many failed attempts. Please wait a few minutes and try again.';
+    }
+    if (code === 'auth/popup-blocked' || code === 'auth/popup-closed-by-user') {
+      return 'Google sign-in popup was blocked or closed. Allow popups or sign in with Email & Password below.';
+    }
+    return 'Sign-in failed. Verify your credentials and Firebase Authentication settings.';
+  };
+
+  const handleEmailSignIn = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setAuthError('');
+    setAuthNotice('');
+    if (!loginEmail.trim() || !loginPassword) {
+      setAuthError('Please enter both your email address and password.');
+      return;
+    }
+    setAuthBusy(true);
+    try {
+      await signInWithEmail(loginEmail, loginPassword);
+      setLoginPassword('');
+    } catch (err) {
+      setAuthError(formatAuthError(err));
+    } finally {
+      setAuthBusy(false);
+    }
+  };
+
+  const handleGoogleSignIn = async () => {
+    setAuthError('');
+    setAuthNotice('');
+    setAuthBusy(true);
+    try {
+      await signInWithGoogle();
+    } catch (err) {
+      setAuthError(formatAuthError(err));
+    } finally {
+      setAuthBusy(false);
+    }
+  };
+
+  const handleSendVerification = async () => {
+    setAuthError('');
+    setAuthNotice('');
+    setAuthBusy(true);
+    try {
+      await sendVerificationEmail();
+      setAuthNotice('Verification email sent. Check your inbox, click the link, then click "I’ve verified my email".');
+    } catch {
+      setAuthError('Could not send verification email right now. Please wait a moment and try again.');
+    } finally {
+      setAuthBusy(false);
+    }
+  };
+
+  const handleRefreshVerification = async () => {
+    setAuthError('');
+    setAuthNotice('');
+    setAuthBusy(true);
+    try {
+      await reloadCurrentUser();
+    } catch {
+      setAuthError('Could not refresh account status. Please try signing out and back in.');
+    } finally {
+      setAuthBusy(false);
+    }
+  };
+
   if (!user) {
     return (
       <div className="min-h-[75vh] flex items-center justify-center bg-[#F4F8FC] px-6 py-16">
@@ -386,13 +482,71 @@ export const AdminPage: React.FC = () => {
             </p>
             <h1 className="mt-1 text-2xl font-semibold text-[#020B2D]">Admin CMS Login</h1>
             <p className="mt-2 text-sm text-[#536579] leading-relaxed">
-              Sign in with an authorized Google account to manage TAQVION HMS content, screenshots, announcement strip, regulations, pricing, enquiries, and audit logs.
+              Sign in with your authorized Firebase Authentication email and password (or Google account). No passwords are stored in website code.
             </p>
           </div>
+
+          <form onSubmit={handleEmailSignIn} className="space-y-4">
+            <div>
+              <label htmlFor="admin-email" className={labelCls}>
+                Email address
+              </label>
+              <input
+                id="admin-email"
+                type="email"
+                autoComplete="email"
+                required
+                value={loginEmail}
+                onChange={(e) => setLoginEmail(e.target.value)}
+                placeholder="taqvion91@gmail.com"
+                className={inputCls}
+              />
+            </div>
+            <div>
+              <label htmlFor="admin-password" className={labelCls}>
+                Password
+              </label>
+              <input
+                id="admin-password"
+                type="password"
+                autoComplete="current-password"
+                required
+                value={loginPassword}
+                onChange={(e) => setLoginPassword(e.target.value)}
+                placeholder="Enter your password"
+                className={inputCls}
+              />
+            </div>
+
+            {authError && (
+              <div className="px-3.5 py-2.5 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700 leading-relaxed">
+                {authError}
+              </div>
+            )}
+
+            <button
+              type="submit"
+              disabled={authBusy}
+              className="w-full py-3 px-4 rounded-lg bg-[#020B2D] text-white text-sm font-semibold hover:bg-[#102746] disabled:opacity-60 transition-colors cursor-pointer"
+            >
+              {authBusy ? 'Signing in...' : 'Sign in with Email'}
+            </button>
+          </form>
+
+          <div className="relative">
+            <div className="absolute inset-0 flex items-center">
+              <div className="w-full border-t border-[#DFE8EF]" />
+            </div>
+            <div className="relative flex justify-center text-xs">
+              <span className="bg-white px-2.5 text-[#536579]">or</span>
+            </div>
+          </div>
+
           <button
             type="button"
-            onClick={() => void signInWithGoogle()}
-            className="w-full py-3 px-4 rounded-lg bg-[#020B2D] text-white text-sm font-semibold hover:bg-[#102746] transition-colors cursor-pointer"
+            disabled={authBusy}
+            onClick={() => void handleGoogleSignIn()}
+            className="w-full py-2.5 px-4 rounded-lg border border-[#DFE8EF] bg-white text-[#020B2D] text-sm font-semibold hover:bg-[#F4F8FC] disabled:opacity-60 transition-colors cursor-pointer"
           >
             Continue with Google
           </button>
@@ -402,24 +556,69 @@ export const AdminPage: React.FC = () => {
   }
 
   if (!isAdmin) {
+    const needsVerification = !user.emailVerified;
     return (
       <div className="min-h-[75vh] flex items-center justify-center bg-[#F4F8FC] px-6 py-16">
         <div className="max-w-md w-full bg-white border border-[#DFE8EF] rounded-2xl p-8 space-y-5">
           <ShieldCheck className="w-8 h-8 text-[#087EA4]" />
-          <h1 className="text-xl font-semibold text-[#020B2D]">Authorization required</h1>
+          <h1 className="text-xl font-semibold text-[#020B2D]">
+            {needsVerification ? 'Verify your email address' : 'Authorization required'}
+          </h1>
           <p className="text-sm text-[#536579] leading-relaxed">
-            Signed in as <strong>{user.email}</strong>, which is not currently registered as a CMS administrator or has an unverified email. Ask a Super Admin to add your UID (
-            <code className="font-mono text-xs bg-[#F4F8FC] px-1 py-0.5 rounded border border-[#DFE8EF]">{user.uid}</code>
-            ) under Admin Access.
+            {needsVerification ? (
+              <>
+                Signed in as <strong>{user.email}</strong>. For security, Firestore rules require your email address to be verified before accessing the Founder Admin Panel.
+              </>
+            ) : (
+              <>
+                Signed in as <strong>{user.email}</strong>, which is not currently registered as a CMS administrator. Sign in with an authorized Founder account or ask a Super Admin to add your UID (
+                <code className="font-mono text-xs bg-[#F4F8FC] px-1 py-0.5 rounded border border-[#DFE8EF]">{user.uid}</code>
+                ) under Admin Access.
+              </>
+            )}
           </p>
-          <button
-            type="button"
-            onClick={() => void signOutUser()}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-[#DFE8EF] text-sm font-medium text-[#020B2D] hover:bg-[#F4F8FC] cursor-pointer"
-          >
-            <LogOut className="w-4 h-4" />
-            Sign out
-          </button>
+
+          {authNotice && (
+            <div className="px-3.5 py-2.5 rounded-lg bg-[#EAF5FB] border border-[#087EA4]/40 text-xs text-[#020B2D] leading-relaxed">
+              {authNotice}
+            </div>
+          )}
+          {authError && (
+            <div className="px-3.5 py-2.5 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700 leading-relaxed">
+              {authError}
+            </div>
+          )}
+
+          <div className="flex flex-wrap gap-2.5">
+            {needsVerification && (
+              <>
+                <button
+                  type="button"
+                  disabled={authBusy}
+                  onClick={() => void handleSendVerification()}
+                  className="px-4 py-2 rounded-lg bg-[#020B2D] text-white text-sm font-semibold hover:bg-[#102746] disabled:opacity-60 cursor-pointer"
+                >
+                  Send verification email
+                </button>
+                <button
+                  type="button"
+                  disabled={authBusy}
+                  onClick={() => void handleRefreshVerification()}
+                  className="px-4 py-2 rounded-lg bg-[#EAF5FB] text-[#087EA4] text-sm font-semibold hover:bg-[#d7edf8] disabled:opacity-60 cursor-pointer"
+                >
+                  I’ve verified my email
+                </button>
+              </>
+            )}
+            <button
+              type="button"
+              onClick={() => void signOutUser()}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-[#DFE8EF] text-sm font-medium text-[#020B2D] hover:bg-[#F4F8FC] cursor-pointer"
+            >
+              <LogOut className="w-4 h-4" />
+              Sign out
+            </button>
+          </div>
         </div>
       </div>
     );
