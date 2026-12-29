@@ -1,7 +1,14 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Play, Volume2, Clock, ArrowRight, Maximize2, Film } from 'lucide-react';
 import { PITCH_VIDEO_URL } from '../data/hmsData';
+import { useCms } from '../lib/cmsContext';
+import {
+  extractYouTubeId,
+  getYouTubeEmbedUrl,
+  getYouTubeThumbnailUrl,
+  resolvePlaybackUrl,
+} from '../lib/videoUtils';
 
 interface VideoChapter {
   time: number;
@@ -94,11 +101,61 @@ export const PitchVideoSection: React.FC<PitchVideoSectionProps> = ({
   description = 'Watch our narrated overview walking through disconnected hospital challenges, core clinical and billing modules, and the planned assistive AI vision.',
   onBookDemo,
 }) => {
+  const { videoItems } = useCms();
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [hasStarted, setHasStarted] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
 
   const isDark = variant === 'dark';
+
+  const override = useMemo(
+    () =>
+      videoItems.find(
+        (v) => (v.sectionKey || v.id) === 'pitch-film' && v.status === 'published'
+      ),
+    [videoItems]
+  );
+
+  const activeRawUrl = override?.videoUrl?.trim() || PITCH_VIDEO_URL;
+  const activeVideoUrl = resolvePlaybackUrl(activeRawUrl, override?.version);
+  const isYouTube =
+    override?.sourceType === 'youtube' || extractYouTubeId(activeRawUrl) !== null;
+  const resolvedPoster =
+    override?.thumbnailUrl ||
+    (isYouTube ? getYouTubeThumbnailUrl(activeRawUrl) || undefined : undefined);
+
+  const effectiveHeading = override?.title || heading;
+  const effectiveDescription = override?.description || description;
+  const effectiveDuration = override?.durationLabel || '1:53';
+  const effectiveAutoplay = Boolean(override?.autoplay);
+  const effectiveMuted = Boolean(override?.muted) || effectiveAutoplay;
+  const effectiveLoop = Boolean(override?.loop);
+  const effectiveControls = override?.controls !== false;
+
+  const isCustomVideo = activeRawUrl !== PITCH_VIDEO_URL;
+
+  const allowAutoplay = useMemo(() => {
+    if (!effectiveAutoplay || typeof window === 'undefined') return false;
+    const isNarrow = window.matchMedia('(max-width: 767px)').matches;
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    return !isNarrow && !prefersReduced;
+  }, [effectiveAutoplay]);
+
+  const youtubeEmbedUrl = isYouTube
+    ? getYouTubeEmbedUrl(activeRawUrl, {
+        autoplay: hasStarted || allowAutoplay,
+        muted: effectiveMuted,
+        loop: effectiveLoop,
+        controls: effectiveControls,
+        start: override?.startTimeSeconds || 0,
+      })
+    : null;
+
+  useEffect(() => {
+    if (allowAutoplay) {
+      setHasStarted(true);
+    }
+  }, [allowAutoplay]);
 
   const activeChapterIndex = PITCH_CHAPTERS.reduce((acc, chapter, idx) => {
     return currentTime >= chapter.time ? idx : acc;
@@ -114,15 +171,20 @@ export const PitchVideoSection: React.FC<PitchVideoSectionProps> = ({
   };
 
   const handleSeek = (seconds: number) => {
+    setHasStarted(true);
+    setCurrentTime(seconds);
+    if (isYouTube) return;
     const el = videoRef.current;
     if (!el) return;
     el.currentTime = seconds;
-    setCurrentTime(seconds);
-    setHasStarted(true);
     void el.play();
   };
 
   const handleFullscreen = () => {
+    if (isYouTube) {
+      setHasStarted(true);
+      return;
+    }
     const el = videoRef.current;
     if (!el) return;
     setHasStarted(true);
@@ -176,10 +238,10 @@ export const PitchVideoSection: React.FC<PitchVideoSectionProps> = ({
                 compact ? 'text-2xl sm:text-3xl' : 'text-3xl sm:text-4xl lg:text-[42px] lg:leading-[1.12]'
               } font-semibold tracking-tight ${isDark ? 'text-white' : 'text-[#020B2D]'}`}
             >
-              {heading}
+              {effectiveHeading}
             </h2>
             <p className={`text-sm sm:text-base leading-relaxed ${bodyColor}`}>
-              {description}
+              {effectiveDescription}
             </p>
           </div>
 
@@ -192,11 +254,11 @@ export const PitchVideoSection: React.FC<PitchVideoSectionProps> = ({
               }`}
             >
               <Clock className="w-3.5 h-3.5" />
-              1:53
+              {effectiveDuration}
             </span>
             <span className={`inline-flex items-center gap-1.5 ${bodyColor}`}>
               <Volume2 className="w-3.5 h-3.5" />
-              Hindi Narration · English On-Screen Labels
+              {isCustomVideo ? 'Live Published Video' : 'Hindi Narration · English On-Screen Labels'}
             </span>
           </div>
         </div>
@@ -240,34 +302,69 @@ export const PitchVideoSection: React.FC<PitchVideoSectionProps> = ({
               )}
 
               <div className="relative">
-                <video
-                  ref={videoRef}
-                  controls
-                  playsInline
-                  preload="metadata"
-                  onPlay={() => setHasStarted(true)}
-                  onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
-                  className="w-full aspect-video bg-[#020B2D] block"
-                  aria-label="TAQVION HMS Pitch Video"
-                >
-                  <source src={PITCH_VIDEO_URL} type="video/mp4" />
-                  Your browser does not support embedded video playback. You can{' '}
-                  <a href={PITCH_VIDEO_URL} className="underline text-[#12D9FF]">
-                    download the video here
-                  </a>
-                  .
-                </video>
+                {isYouTube && youtubeEmbedUrl && hasStarted ? (
+                  <iframe
+                    key={`yt-${override?.version ?? 1}-${activeRawUrl}`}
+                    src={youtubeEmbedUrl}
+                    title={effectiveHeading}
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+                    allowFullScreen
+                    referrerPolicy="strict-origin-when-cross-origin"
+                    className="w-full aspect-video bg-[#020B2D] block border-0"
+                  />
+                ) : (
+                  <video
+                    key={`${activeVideoUrl}-${override?.version ?? 1}`}
+                    ref={videoRef}
+                    src={isYouTube ? undefined : activeVideoUrl}
+                    poster={resolvedPoster}
+                    controls={effectiveControls}
+                    autoPlay={allowAutoplay}
+                    muted={effectiveMuted}
+                    loop={effectiveLoop}
+                    playsInline
+                    preload="metadata"
+                    onPlay={() => setHasStarted(true)}
+                    onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
+                    className="w-full aspect-video bg-[#020B2D] block"
+                    aria-label="TAQVION HMS Pitch Video"
+                  >
+                    {!isYouTube && <source src={activeVideoUrl} />}
+                    Your browser does not support embedded video playback. You can{' '}
+                    <a href={activeVideoUrl} className="underline text-[#12D9FF]">
+                      download the video here
+                    </a>
+                    .
+                  </video>
+                )}
 
                 {!hasStarted && (
                   <button
                     type="button"
-                    onClick={handleStartPlay}
+                    onClick={() => {
+                      if (isYouTube) {
+                        setHasStarted(true);
+                      } else {
+                        handleStartPlay();
+                      }
+                    }}
                     aria-label="Play TAQVION HMS pitch video"
                     className="group absolute inset-0 flex flex-col items-center justify-center overflow-hidden bg-[#020B2D] cursor-pointer"
                   >
+                    {resolvedPoster ? (
+                      <img
+                        src={resolvedPoster}
+                        alt={effectiveHeading}
+                        loading="lazy"
+                        referrerPolicy="no-referrer"
+                        className="absolute inset-0 w-full h-full object-cover opacity-55 transition-transform duration-500 group-hover:scale-105"
+                      />
+                    ) : null}
                     <div
                       aria-hidden="true"
-                      className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(18,217,255,0.18),transparent_48%),linear-gradient(135deg,#020B2D_0%,#0B1F42_55%,#061633_100%)]"
+                      className={`absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(18,217,255,0.18),transparent_48%),linear-gradient(135deg,#020B2D_0%,#0B1F42_55%,#061633_100%)] ${
+                        resolvedPoster ? 'opacity-70' : ''
+                      }`}
                     />
                     <div
                       aria-hidden="true"
@@ -275,7 +372,7 @@ export const PitchVideoSection: React.FC<PitchVideoSectionProps> = ({
                     />
                     <div className="relative z-10 flex flex-col items-center px-6 text-center">
                       <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-[#12D9FF] mb-4">
-                        Official Pitch Film · 1:53
+                        Official Pitch Film · {effectiveDuration}
                       </span>
                       <span className="relative flex items-center justify-center">
                         {featured && (
@@ -289,10 +386,10 @@ export const PitchVideoSection: React.FC<PitchVideoSectionProps> = ({
                         </span>
                       </span>
                       <span className="mt-5 text-lg sm:text-2xl font-bold tracking-tight text-white drop-shadow-md">
-                        TAQVION HMS Overview
+                        {isCustomVideo ? effectiveHeading : 'TAQVION HMS Overview'}
                       </span>
                       <span className="mt-1.5 text-xs sm:text-sm text-slate-200/90">
-                        Hindi Narration · English On-Screen Labels
+                        {isCustomVideo ? effectiveDescription : 'Hindi Narration · English On-Screen Labels'}
                       </span>
                     </div>
                   </button>

@@ -1,117 +1,145 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Maximize2, Monitor, Play, X } from 'lucide-react';
 import { PITCH_VIDEO_URL } from '../data/hmsData';
 import { useCms } from '../lib/cmsContext';
+import {
+  DEFAULT_VIDEO_SECTIONS,
+  VideoSourceType,
+  extractYouTubeId,
+  getYouTubeEmbedUrl,
+  getYouTubeThumbnailUrl,
+  resolvePlaybackUrl,
+} from '../lib/videoUtils';
 
 interface VideoCardItem {
   id: string;
+  sectionKey: string;
   index: string;
   title: string;
   description: string;
   category: string;
   videoUrl: string;
   thumbnailUrl?: string;
+  sourceType: VideoSourceType;
   startTime: number;
   badgeLabel: string;
   isFullFilm?: boolean;
+  autoplay: boolean;
+  muted: boolean;
+  loop: boolean;
+  controls: boolean;
+  version?: number;
 }
 
-const DEFAULT_SHOWCASE_SLOTS: VideoCardItem[] = [
-  {
-    id: 'product-intro',
-    index: '01',
-    title: 'TAQVION HMS — Official Product Introduction',
-    description: 'Full narrated overview film introducing the connected hospital management software platform.',
-    category: 'Product Overview',
-    videoUrl: PITCH_VIDEO_URL,
-    startTime: 0,
-    badgeLabel: '1:53 · Official Film',
-    isFullFilm: true,
-  },
-  {
-    id: 'before-after',
-    index: '02',
-    title: 'Before HMS vs After TAQVION HMS',
-    description: 'Contrasting fragmented manual registers with structured digital workflows.',
-    category: 'Transformation',
-    videoUrl: PITCH_VIDEO_URL,
-    startTime: 10,
-    badgeLabel: 'Chapter · 0:10',
-  },
-  {
-    id: 'connected-platform',
-    index: '03',
-    title: 'One Platform. Connected Departments.',
-    description: 'How reception, doctors, lab, pharmacy, wards, and billing share structured records.',
-    category: 'Platform',
-    videoUrl: PITCH_VIDEO_URL,
-    startTime: 28,
-    badgeLabel: 'Chapter · 0:28',
-  },
-  {
-    id: 'reception-demo',
-    index: '04',
-    title: 'Reception & Patient Registration',
-    description: 'Digital registration, patient identifiers, token queues, and appointment booking.',
-    category: 'Reception',
-    videoUrl: PITCH_VIDEO_URL,
-    startTime: 44,
-    badgeLabel: 'Chapter · 0:44',
-  },
-  {
-    id: 'doctor-demo',
-    index: '05',
-    title: 'Doctor EMR Workspace',
-    description: 'Structured clinical documentation, visit history context, and e-prescriptions.',
-    category: 'Doctor',
-    videoUrl: PITCH_VIDEO_URL,
-    startTime: 52,
-    badgeLabel: 'Chapter · 0:52',
-  },
-  {
-    id: 'lab-pharmacy-demo',
-    index: '06',
-    title: 'Laboratory & Pharmacy Workflows',
-    description: 'Barcode sample references, lab reporting, dispensing queues, and batch awareness.',
-    category: 'Diagnostics',
-    videoUrl: PITCH_VIDEO_URL,
-    startTime: 60,
-    badgeLabel: 'Chapter · 1:00',
-  },
-  {
-    id: 'billing-demo',
-    index: '07',
-    title: 'Hospital Billing & Operations',
-    description: 'Unified OPD/IPD, pharmacy, and laboratory billing visibility for management.',
-    category: 'Billing',
-    videoUrl: PITCH_VIDEO_URL,
-    startTime: 79,
-    badgeLabel: 'Chapter · 1:19',
-  },
-];
+const DEFAULT_SECTION_KEYS = new Set(DEFAULT_VIDEO_SECTIONS.map((s) => s.sectionKey));
 
 export const VideoShowcaseGallery: React.FC = () => {
   const { videoItems } = useCms();
   const [selected, setSelected] = useState<VideoCardItem | null>(null);
   const modalVideoRef = useRef<HTMLVideoElement | null>(null);
 
-  const cards: VideoCardItem[] =
-    videoItems.length > 0
-      ? videoItems
-          .filter((v) => v.status === 'published')
-          .map((v, i) => ({
-            id: v.id,
-            index: String(i + 1).padStart(2, '0'),
-            title: v.title,
-            description: v.description || '',
-            category: v.category,
-            videoUrl: v.videoUrl || PITCH_VIDEO_URL,
-            thumbnailUrl: v.thumbnailUrl,
-            startTime: v.startTimeSeconds || 0,
-            badgeLabel: v.durationLabel || (v.startTimeSeconds ? `Chapter · ${v.startTimeSeconds}s` : 'Official Video'),
-            isFullFilm: i === 0,
-          }))
-      : DEFAULT_SHOWCASE_SLOTS;
+  const cards: VideoCardItem[] = useMemo(() => {
+    const publishedByKey = new Map<string, (typeof videoItems)[number]>();
+    for (const item of videoItems) {
+      if (item.status !== 'published') continue;
+      const key = item.sectionKey || item.id;
+      if (key) publishedByKey.set(key, item);
+    }
+
+    const showcaseDefaults = DEFAULT_VIDEO_SECTIONS.filter(
+      (s) => s.sectionKey !== 'pitch-film'
+    );
+
+    const merged: VideoCardItem[] = showcaseDefaults.map((def, i) => {
+      const override = publishedByKey.get(def.sectionKey);
+      const rawUrl = override?.videoUrl?.trim() || def.videoUrl || PITCH_VIDEO_URL;
+      const ytId = extractYouTubeId(rawUrl);
+      const sourceType: VideoSourceType =
+        override?.sourceType || (ytId ? 'youtube' : rawUrl === PITCH_VIDEO_URL ? 'default' : 'url');
+      const fallbackThumb = sourceType === 'youtube' ? getYouTubeThumbnailUrl(rawUrl) || undefined : undefined;
+      const startTime = override?.startTimeSeconds ?? def.startTimeSeconds ?? 0;
+
+      return {
+        id: override?.id || def.sectionKey,
+        sectionKey: def.sectionKey,
+        index: String(i + 1).padStart(2, '0'),
+        title: override?.title || def.title,
+        description: override?.description ?? def.description,
+        category: override?.category || def.category,
+        videoUrl: resolvePlaybackUrl(rawUrl, override?.version),
+        thumbnailUrl: override?.thumbnailUrl || fallbackThumb,
+        sourceType,
+        startTime,
+        badgeLabel:
+          override?.durationLabel ||
+          (override?.videoUrl && override.videoUrl !== PITCH_VIDEO_URL
+            ? sourceType === 'youtube'
+              ? 'YouTube Video'
+              : 'Updated Video'
+            : def.durationLabel),
+        isFullFilm: Boolean(def.isFeatured),
+        autoplay: override?.autoplay ?? def.autoplay,
+        muted: override?.muted ?? def.muted,
+        loop: override?.loop ?? def.loop,
+        controls: override?.controls ?? def.controls,
+        version: override?.version,
+      };
+    });
+
+    const customPublished = videoItems
+      .filter((item) => {
+        if (item.status !== 'published') return false;
+        const key = item.sectionKey || item.id;
+        return key !== 'pitch-film' && !DEFAULT_SECTION_KEYS.has(key);
+      })
+      .sort((a, b) => (a.sortOrder ?? 99) - (b.sortOrder ?? 99));
+
+    customPublished.forEach((item, idx) => {
+      const rawUrl = item.videoUrl?.trim() || PITCH_VIDEO_URL;
+      const ytId = extractYouTubeId(rawUrl);
+      const sourceType: VideoSourceType =
+        item.sourceType || (ytId ? 'youtube' : 'url');
+      const fallbackThumb =
+        sourceType === 'youtube' ? getYouTubeThumbnailUrl(rawUrl) || undefined : undefined;
+
+      merged.push({
+        id: item.id,
+        sectionKey: item.sectionKey || item.id,
+        index: String(merged.length + idx + 1).padStart(2, '0'),
+        title: item.title,
+        description: item.description || '',
+        category: item.category || 'Product Video',
+        videoUrl: resolvePlaybackUrl(rawUrl, item.version),
+        thumbnailUrl: item.thumbnailUrl || fallbackThumb,
+        sourceType,
+        startTime: item.startTimeSeconds || 0,
+        badgeLabel:
+          item.durationLabel || (sourceType === 'youtube' ? 'YouTube Video' : 'Official Video'),
+        autoplay: Boolean(item.autoplay),
+        muted: Boolean(item.muted),
+        loop: Boolean(item.loop),
+        controls: item.controls !== false,
+        version: item.version,
+      });
+    });
+
+    return merged;
+  }, [videoItems]);
+
+  const isSelectedYouTube = selected
+    ? selected.sourceType === 'youtube' || extractYouTubeId(selected.videoUrl) !== null
+    : false;
+
+  const selectedYouTubeEmbed =
+    selected && isSelectedYouTube
+      ? getYouTubeEmbedUrl(selected.videoUrl, {
+          autoplay: true,
+          muted: selected.muted,
+          loop: selected.loop,
+          controls: selected.controls,
+          start: selected.startTime,
+        })
+      : null;
 
   useEffect(() => {
     if (!selected) return;
@@ -123,16 +151,20 @@ export const VideoShowcaseGallery: React.FC = () => {
   }, [selected]);
 
   useEffect(() => {
-    if (!selected || !modalVideoRef.current) return;
+    if (!selected || isSelectedYouTube || !modalVideoRef.current) return;
     const video = modalVideoRef.current;
 
     const seekAndPlay = () => {
       try {
-        video.currentTime = selected.startTime;
+        if (selected.startTime > 0) {
+          video.currentTime = selected.startTime;
+        }
       } catch {
         // Ignore seek before metadata loaded
       }
-      video.play().catch(() => {});
+      if (selected.autoplay || !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        video.play().catch(() => {});
+      }
     };
 
     if (video.readyState >= 1) {
@@ -141,7 +173,7 @@ export const VideoShowcaseGallery: React.FC = () => {
       video.addEventListener('loadedmetadata', seekAndPlay, { once: true });
       return () => video.removeEventListener('loadedmetadata', seekAndPlay);
     }
-  }, [selected]);
+  }, [selected, isSelectedYouTube]);
 
   const handleFullscreen = () => {
     const el = modalVideoRef.current;
@@ -177,7 +209,7 @@ export const VideoShowcaseGallery: React.FC = () => {
         <div className="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {cards.map((card) => (
             <button
-              key={card.id}
+              key={card.sectionKey}
               type="button"
               onClick={() => setSelected(card)}
               className={`group text-left rounded-2xl overflow-hidden border bg-[#102746]/55 transition-colors cursor-pointer flex flex-col ${
@@ -191,6 +223,7 @@ export const VideoShowcaseGallery: React.FC = () => {
                   <img
                     src={card.thumbnailUrl}
                     alt={card.title}
+                    loading="lazy"
                     referrerPolicy="no-referrer"
                     className="w-full h-full object-cover opacity-85 transition-transform duration-500 group-hover:scale-105"
                   />
@@ -277,14 +310,16 @@ export const VideoShowcaseGallery: React.FC = () => {
                 </h3>
               </div>
               <div className="flex items-center gap-2 shrink-0">
-                <button
-                  type="button"
-                  onClick={handleFullscreen}
-                  aria-label="Fullscreen video"
-                  className="inline-flex items-center justify-center w-9 h-9 rounded-lg border border-white/15 text-[#EAF5FB] hover:border-[#12D9FF] cursor-pointer"
-                >
-                  <Maximize2 className="w-4 h-4" />
-                </button>
+                {!isSelectedYouTube && (
+                  <button
+                    type="button"
+                    onClick={handleFullscreen}
+                    aria-label="Fullscreen video"
+                    className="inline-flex items-center justify-center w-9 h-9 rounded-lg border border-white/15 text-[#EAF5FB] hover:border-[#12D9FF] cursor-pointer"
+                  >
+                    <Maximize2 className="w-4 h-4" />
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => setSelected(null)}
@@ -296,15 +331,30 @@ export const VideoShowcaseGallery: React.FC = () => {
               </div>
             </div>
             <div className="relative aspect-video bg-black">
-              <video
-                ref={modalVideoRef}
-                src={selected.videoUrl}
-                poster={selected.thumbnailUrl}
-                controls
-                playsInline
-                preload="metadata"
-                className="w-full h-full object-contain"
-              />
+              {isSelectedYouTube && selectedYouTubeEmbed ? (
+                <iframe
+                  key={`${selected.id}-${selected.version ?? 1}`}
+                  src={selectedYouTubeEmbed}
+                  title={selected.title}
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+                  allowFullScreen
+                  referrerPolicy="strict-origin-when-cross-origin"
+                  className="w-full h-full border-0"
+                />
+              ) : (
+                <video
+                  key={`${selected.id}-${selected.videoUrl}-${selected.version ?? 1}`}
+                  ref={modalVideoRef}
+                  src={selected.videoUrl}
+                  poster={selected.thumbnailUrl}
+                  controls={selected.controls}
+                  muted={selected.muted}
+                  loop={selected.loop}
+                  playsInline
+                  preload="metadata"
+                  className="w-full h-full object-contain"
+                />
+              )}
             </div>
           </div>
         </div>

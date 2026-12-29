@@ -330,20 +330,60 @@ service cloud.firestore {
     function isValidVideoItem(data) {
       return data.keys().hasAll(['title', 'category', 'sortOrder', 'status', 'updatedBy', 'updatedAt'])
         && data.keys().hasOnly([
-          'title', 'description', 'videoUrl', 'thumbnailUrl', 'durationLabel',
-          'category', 'startTimeSeconds', 'sortOrder', 'status', 'updatedBy', 'updatedAt'
+          'sectionKey', 'title', 'description', 'videoUrl', 'previousVideoUrl',
+          'thumbnailUrl', 'previousThumbnailUrl', 'sourceType', 'durationLabel',
+          'fileName', 'fileSizeBytes', 'version', 'category', 'startTimeSeconds',
+          'autoplay', 'muted', 'loop', 'controls', 'sortOrder', 'status',
+          'updatedBy', 'updatedByEmail', 'updatedAt'
         ])
+        && isValidOptionalString(data, 'sectionKey', 80)
         && isValidString(data.title, 2, 180)
         && isValidOptionalString(data, 'description', 800)
-        && isValidOptionalString(data, 'videoUrl', 500)
-        && isValidOptionalString(data, 'thumbnailUrl', 500)
+        && isValidOptionalString(data, 'videoUrl', 1000)
+        && isValidOptionalString(data, 'previousVideoUrl', 1000)
+        && isValidOptionalString(data, 'thumbnailUrl', 1000)
+        && isValidOptionalString(data, 'previousThumbnailUrl', 1000)
+        && (!('sourceType' in data) || data.sourceType in ['default', 'uploaded', 'url', 'youtube'])
         && isValidOptionalString(data, 'durationLabel', 40)
+        && isValidOptionalString(data, 'fileName', 200)
+        && (!('fileSizeBytes' in data) || (data.fileSizeBytes is number && data.fileSizeBytes >= 0 && data.fileSizeBytes <= 2147483648))
+        && (!('version' in data) || (data.version is number && data.version >= 1 && data.version <= 100000))
         && isValidString(data.category, 1, 60)
         && (!('startTimeSeconds' in data) || (data.startTimeSeconds is number && data.startTimeSeconds >= 0 && data.startTimeSeconds <= 36000))
+        && (!('autoplay' in data) || data.autoplay is bool)
+        && (!('muted' in data) || data.muted is bool)
+        && (!('loop' in data) || data.loop is bool)
+        && (!('controls' in data) || data.controls is bool)
         && data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 999
         && data.status in ['draft', 'published']
         && isValidString(data.updatedBy, 1, 128)
+        && isValidOptionalString(data, 'updatedByEmail', 160)
         && data.updatedAt is timestamp;
+    }
+
+    function isValidVideoHistory(data) {
+      return data.keys().hasAll([
+          'sectionKey', 'sectionTitle', 'newSourceType', 'action',
+          'actorUid', 'actorEmail', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'sectionKey', 'sectionTitle', 'previousVideoUrl', 'newVideoUrl',
+          'previousThumbnailUrl', 'newThumbnailUrl', 'previousSourceType',
+          'newSourceType', 'fileName', 'action', 'actorUid', 'actorEmail', 'createdAt'
+        ])
+        && isValidString(data.sectionKey, 2, 80)
+        && isValidString(data.sectionTitle, 2, 180)
+        && isValidOptionalString(data, 'previousVideoUrl', 1000)
+        && isValidOptionalString(data, 'newVideoUrl', 1000)
+        && isValidOptionalString(data, 'previousThumbnailUrl', 1000)
+        && isValidOptionalString(data, 'newThumbnailUrl', 1000)
+        && isValidOptionalString(data, 'previousSourceType', 20)
+        && isValidString(data.newSourceType, 1, 20)
+        && isValidOptionalString(data, 'fileName', 200)
+        && data.action in ['replace', 'restore', 'update', 'remove']
+        && isValidString(data.actorUid, 1, 128)
+        && isValidEmail(data.actorEmail)
+        && data.createdAt is timestamp;
     }
 
     // ---------- Collection Rules ----------
@@ -605,7 +645,7 @@ service cloud.firestore {
       allow delete: if isValidId(configId) && isSuperAdmin();
     }
 
-    // CMS-managed product showcase videos
+    // CMS-managed product showcase and section videos
     match /video_items/{videoId} {
       allow get: if isValidId(videoId) && (existing().status == 'published' || isAdmin());
       allow list: if resource.data.status == 'published' || isAdmin();
@@ -620,10 +660,27 @@ service cloud.firestore {
         && incoming().updatedBy == request.auth.uid
         && incoming().updatedAt == request.time
         && incoming().diff(existing()).affectedKeys().hasOnly([
-          'title', 'description', 'videoUrl', 'thumbnailUrl', 'durationLabel',
-          'category', 'startTimeSeconds', 'sortOrder', 'status', 'updatedBy', 'updatedAt'
+          'sectionKey', 'title', 'description', 'videoUrl', 'previousVideoUrl',
+          'thumbnailUrl', 'previousThumbnailUrl', 'sourceType', 'durationLabel',
+          'fileName', 'fileSizeBytes', 'version', 'category', 'startTimeSeconds',
+          'autoplay', 'muted', 'loop', 'controls', 'sortOrder', 'status',
+          'updatedBy', 'updatedByEmail', 'updatedAt'
         ]);
       allow delete: if isValidId(videoId) && isSuperAdmin();
+    }
+
+    // Immutable replacement and rollback history for website videos (admin-only)
+    match /video_history/{historyId} {
+      allow get: if isValidId(historyId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(historyId)
+        && isEditorOrSuperAdmin()
+        && isValidVideoHistory(incoming())
+        && incoming().actorUid == request.auth.uid
+        && incoming().actorEmail == request.auth.token.email
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if false;
     }
   }
 }

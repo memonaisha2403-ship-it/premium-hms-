@@ -246,22 +246,55 @@
     },
     "VideoItem": {
       "title": "VideoItem",
-      "description": "CMS-managed product showcase video entry.",
+      "description": "CMS-managed product showcase and section video entry with playback settings and previous version pointer.",
       "type": "object",
       "properties": {
+        "sectionKey": { "type": "string", "minLength": 2, "maxLength": 80 },
         "title": { "type": "string", "minLength": 2, "maxLength": 180 },
         "description": { "type": "string", "maxLength": 800 },
-        "videoUrl": { "type": "string", "maxLength": 500 },
-        "thumbnailUrl": { "type": "string", "maxLength": 500 },
+        "videoUrl": { "type": "string", "maxLength": 1000 },
+        "previousVideoUrl": { "type": "string", "maxLength": 1000 },
+        "thumbnailUrl": { "type": "string", "maxLength": 1000 },
+        "previousThumbnailUrl": { "type": "string", "maxLength": 1000 },
+        "sourceType": { "type": "string", "enum": ["default", "uploaded", "url", "youtube"] },
         "durationLabel": { "type": "string", "maxLength": 40 },
+        "fileName": { "type": "string", "maxLength": 200 },
+        "fileSizeBytes": { "type": "number" },
+        "version": { "type": "number" },
         "category": { "type": "string", "maxLength": 60 },
         "startTimeSeconds": { "type": "number" },
+        "autoplay": { "type": "boolean" },
+        "muted": { "type": "boolean" },
+        "loop": { "type": "boolean" },
+        "controls": { "type": "boolean" },
         "sortOrder": { "type": "number" },
         "status": { "type": "string", "enum": ["draft", "published"] },
         "updatedBy": { "type": "string", "maxLength": 128 },
+        "updatedByEmail": { "type": "string", "maxLength": 160 },
         "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["title", "category", "sortOrder", "status", "updatedBy", "updatedAt"]
+    },
+    "VideoHistory": {
+      "title": "VideoHistory",
+      "description": "Immutable replacement and rollback log for website videos.",
+      "type": "object",
+      "properties": {
+        "sectionKey": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "sectionTitle": { "type": "string", "minLength": 2, "maxLength": 180 },
+        "previousVideoUrl": { "type": "string", "maxLength": 1000 },
+        "newVideoUrl": { "type": "string", "maxLength": 1000 },
+        "previousThumbnailUrl": { "type": "string", "maxLength": 1000 },
+        "newThumbnailUrl": { "type": "string", "maxLength": 1000 },
+        "previousSourceType": { "type": "string", "maxLength": 20 },
+        "newSourceType": { "type": "string", "maxLength": 20 },
+        "fileName": { "type": "string", "maxLength": 200 },
+        "action": { "type": "string", "enum": ["replace", "restore", "update", "remove"] },
+        "actorUid": { "type": "string", "maxLength": 128 },
+        "actorEmail": { "type": "string", "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["sectionKey", "sectionTitle", "newSourceType", "action", "actorUid", "actorEmail", "createdAt"]
     }
   },
   "firestore": {
@@ -319,7 +352,11 @@
     },
     "/video_items/{videoId}": {
       "schema": { "$ref": "#/entities/VideoItem" },
-      "description": "CMS-managed product showcase videos."
+      "description": "CMS-managed product showcase and section videos."
+    },
+    "/video_history/{historyId}": {
+      "schema": { "$ref": "#/entities/VideoHistory" },
+      "description": "Immutable replacement and rollback history for website videos."
     }
   }
 }

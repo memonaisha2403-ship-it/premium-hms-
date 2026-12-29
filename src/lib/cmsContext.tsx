@@ -13,6 +13,7 @@ import {
   getDoc,
   getDocs,
   limit,
+  onSnapshot,
   query,
   where,
 } from 'firebase/firestore';
@@ -82,15 +83,29 @@ export interface WebsiteConfigRecord {
 
 export interface VideoItemRecord {
   id: string;
+  sectionKey?: string;
   title: string;
   description?: string;
   videoUrl?: string;
+  previousVideoUrl?: string;
   thumbnailUrl?: string;
+  previousThumbnailUrl?: string;
+  sourceType?: 'default' | 'uploaded' | 'url' | 'youtube';
   durationLabel?: string;
+  fileName?: string;
+  fileSizeBytes?: number;
+  version?: number;
   category: string;
   startTimeSeconds?: number;
+  autoplay?: boolean;
+  muted?: boolean;
+  loop?: boolean;
+  controls?: boolean;
   sortOrder: number;
   status: 'draft' | 'published';
+  updatedBy?: string;
+  updatedByEmail?: string;
+  updatedAt?: { seconds?: number };
 }
 
 export interface CaseStudyRecord {
@@ -548,11 +563,36 @@ export const CmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   useEffect(() => {
     void testConnection();
     void refreshPublicContent();
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+
+    const videoQuery = query(
+      collection(db, 'video_items'),
+      where('status', '==', 'published'),
+      limit(30)
+    );
+    const unsubVideos = onSnapshot(
+      videoQuery,
+      (vidSnap) => {
+        const items: VideoItemRecord[] = vidSnap.docs.map((d) => ({
+          id: d.id,
+          ...(d.data() as Omit<VideoItemRecord, 'id'>),
+        }));
+        items.sort((a, b) => (a.sortOrder ?? 99) - (b.sortOrder ?? 99));
+        setVideoItems(items);
+      },
+      () => {
+        // Keep current defaults/cache if rules deny or offline
+      }
+    );
+
+    const unsubscribeAuth = onAuthStateChanged(auth, (currentUser) => {
       setUser(currentUser);
       void resolveAdminRole(currentUser).finally(() => setAuthReady(true));
     });
-    return unsubscribe;
+
+    return () => {
+      unsubVideos();
+      unsubscribeAuth();
+    };
   }, [refreshPublicContent, resolveAdminRole]);
 
   const signInWithGoogle = useCallback(async () => {

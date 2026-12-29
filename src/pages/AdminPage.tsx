@@ -54,8 +54,8 @@ import {
   DashboardTab,
   HeroMediaTab,
   RegulationsTab,
-  VideosTab,
 } from '../components/admin/AdminExtraTabs';
+import { VideoManagementTab } from '../components/admin/VideoManagementTab';
 
 type AdminTab =
   | 'dashboard'
@@ -339,7 +339,7 @@ export const AdminPage: React.FC = () => {
     }
 
     try {
-      const vidSnap = await getDocs(query(collection(db, 'video_items'), limit(40)));
+      const vidSnap = await getDocs(query(collection(db, 'video_items'), limit(50)));
       const vids = vidSnap.docs.map((d) => ({
         id: d.id,
         ...(d.data() as Omit<VideoItemRecord, 'id'>),
@@ -386,8 +386,15 @@ export const AdminPage: React.FC = () => {
       typeof err === 'object' && err !== null && 'code' in err
         ? String((err as { code?: unknown }).code)
         : '';
+    const hostname = typeof window !== 'undefined' ? window.location.hostname : '';
+    if (code === 'auth/configuration-not-found') {
+      return 'Firebase Authentication is not initialized yet for project steam-potential-8cbh2. Open Firebase Console -> Authentication -> click "Get Started", then enable Google and Email/Password.';
+    }
+    if (code === 'auth/unauthorized-domain') {
+      return `This domain (${hostname}) is not authorized in Firebase Auth. Open Firebase Console -> Authentication -> Settings -> Authorized domains and add: ${hostname}`;
+    }
     if (code === 'auth/operation-not-allowed') {
-      return 'Email/Password sign-in is not enabled yet in Firebase Console. Open Authentication -> Sign-in method -> enable Email/Password, then add your admin user under Users.';
+      return 'This sign-in method is not enabled yet in Firebase Console. Open Authentication -> Sign-in method and enable both Google and Email/Password.';
     }
     if (
       code === 'auth/invalid-credential' ||
@@ -405,7 +412,14 @@ export const AdminPage: React.FC = () => {
     if (code === 'auth/popup-blocked' || code === 'auth/popup-closed-by-user') {
       return 'Google sign-in popup was blocked or closed. Allow popups or sign in with Email & Password below.';
     }
-    return 'Sign-in failed. Verify your credentials and Firebase Authentication settings.';
+    if (code === 'auth/cancelled-popup-request') {
+      return 'Another sign-in popup is already open. Please close it and try again.';
+    }
+    if (code === 'auth/network-request-failed') {
+      return 'Network request to Firebase failed. Check your internet connection or disable ad blockers and try again.';
+    }
+    const detail = code ? ` (${code})` : '';
+    return `Sign-in failed${detail}. Verify your credentials and Firebase Authentication settings.`;
   };
 
   const handleEmailSignIn = async (e: React.FormEvent) => {
@@ -915,13 +929,13 @@ export const AdminPage: React.FC = () => {
       ],
     },
     {
-      label: 'Website Builder',
+      label: 'Website Management',
       items: [
         { id: 'hero', label: 'Hero & Screenshots', icon: Monitor },
         { id: 'announcements', label: 'Announcement Strip', icon: Megaphone },
         { id: 'modules', label: 'HMS Panels (30)', icon: Layers },
         { id: 'before-after', label: 'Before / After', icon: ArrowLeftRight },
-        { id: 'videos', label: 'Videos', icon: Video },
+        { id: 'videos', label: 'Video Management', icon: Video },
         { id: 'media', label: 'Media Library', icon: ImageIcon },
       ],
     },
@@ -1104,7 +1118,20 @@ export const AdminPage: React.FC = () => {
 
           {tab === 'regulations' && <RegulationsTab {...sharedProps} rows={adminRegulations} />}
 
-          {tab === 'videos' && <VideosTab {...sharedProps} rows={adminVideos} />}
+          {tab === 'videos' && (
+            <VideoManagementTab
+              userUid={user.uid}
+              userEmail={user.email || ''}
+              canEdit={canEdit}
+              isSuper={isSuper}
+              rows={adminVideos}
+              showToast={showToast}
+              setErrorMsg={setErrorMsg}
+              logAudit={logAudit}
+              refreshPublicContent={refreshPublicContent}
+              reloadAdminData={loadAdminData}
+            />
+          )}
 
           {/* Tab: Leads CRM */}
           {tab === 'leads' && (

@@ -1,0 +1,53 @@
+rules_version = '2';
+
+// Firebase Storage Security Rules for TAQVION HMS Website Media
+// Publish these rules in Firebase Console -> Storage -> Rules after enabling Storage.
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrappedAdmin() {
+      return isSignedIn()
+        && 'email' in request.auth.token
+        && request.auth.token.email in ['memonaisha2403@gmail.com', 'taqvion91@gmail.com'];
+    }
+
+    function isCmsAdmin() {
+      return isBootstrappedAdmin()
+        || (
+          isSignedIn()
+          && firestore.exists(/databases/ai-studio-premiumhms-c1512c38-13f6-423b-9283-2083f6de6078/documents/admins/$(request.auth.uid))
+          && firestore.get(/databases/ai-studio-premiumhms-c1512c38-13f6-423b-9283-2083f6de6078/documents/admins/$(request.auth.uid)).data.role in ['super_admin', 'editor']
+        );
+    }
+
+    // Default deny everything else
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+
+    // Public marketing videos (MP4, WebM, MOV up to 500 MB) — admin write only
+    match /videos/{sectionKey}/{fileName} {
+      allow read: if true;
+      allow write: if isCmsAdmin()
+        && request.resource.size > 0
+        && request.resource.size <= 500 * 1024 * 1024
+        && (
+          request.resource.contentType.matches('video/(mp4|webm|quicktime)')
+        );
+      allow delete: if isCmsAdmin();
+    }
+
+    // Public video thumbnails / poster images (JPEG, PNG, WebP up to 5 MB) — admin write only
+    match /thumbnails/{sectionKey}/{fileName} {
+      allow read: if true;
+      allow write: if isCmsAdmin()
+        && request.resource.size > 0
+        && request.resource.size <= 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|png|webp)');
+      allow delete: if isCmsAdmin();
+    }
+  }
+}
