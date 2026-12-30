@@ -13,7 +13,10 @@ export type VideoEmbedProvider =
 
 export type ShowcaseSlotKey = 'before-taqvion' | 'after-taqvion-hms';
 
-export const DEFAULT_ANIME_VIDEO_URL = '/assets/aistudio/TAQVION_HMS_pitch_voiceD__1__4735e791.mp4';
+export const DEFAULT_BEFORE_VIDEO_URL =
+  '/assets/aistudio/taqvion_part1_before_english_99d8f88d.mp4';
+export const DEFAULT_AFTER_VIDEO_URL =
+  '/assets/aistudio/taqvion_hms_promo_english_4be13e86.mp4';
 
 export interface ShowcaseSlotDefinition {
   sectionKey: ShowcaseSlotKey;
@@ -33,8 +36,9 @@ export interface ShowcaseSlotDefinition {
 
 /**
  * The two Transformation Showcase video slots.
- * Both default to the uploaded anime TAQVION HMS pitch film, framed at the
- * exact BEFORE chapter (0:00–0:28) and AFTER chapter (0:28–1:53).
+ * Each defaults to its dedicated uploaded English video:
+ * - BEFORE: Part 1 (daily hospital challenges before digital coordination)
+ * - AFTER: TAQVION HMS promo (connected digital hospital ecosystem)
  * Admins can replace either slot with any YouTube, Shorts, or MP4 URL anytime.
  */
 export const SHOWCASE_SLOTS: ShowcaseSlotDefinition[] = [
@@ -44,14 +48,13 @@ export const SHOWCASE_SLOTS: ShowcaseSlotDefinition[] = [
     heading: 'BEFORE TAQVION',
     subtitle: 'TAQVION – Original State',
     description:
-      '0:00–0:28 · Fragmented hospital operations before TAQVION HMS — separate paper records, long queues, missing histories, delayed reports, and siloed billing.',
+      'Daily hospital challenges before digital coordination — rush-hour registration, searching paper records, long waiting times, complex billing, and disconnected departments.',
     category: 'Before Transformation',
     accentTheme: 'before',
     backdropImage: MEDIA_ASSETS.animeBeforeBackdrop,
-    defaultVideoUrl: DEFAULT_ANIME_VIDEO_URL,
+    defaultVideoUrl: DEFAULT_BEFORE_VIDEO_URL,
     startTimeSeconds: 0,
-    endTimeSeconds: 28,
-    clipLabel: '0:00 – 0:28',
+    clipLabel: 'Part 1 · 0:45',
     sortOrder: 0,
   },
   {
@@ -60,13 +63,13 @@ export const SHOWCASE_SLOTS: ShowcaseSlotDefinition[] = [
     heading: 'AFTER TAQVION HMS – SIVER HOSPITAL',
     subtitle: 'Connected Digital Hospital Ecosystem',
     description:
-      '0:28–1:53 · Unified TAQVION HMS platform connecting reception, doctor EMR, laboratory, pharmacy, IPD, nursing, billing, analytics, and future AI-assisted vision.',
+      'One hospital, one connected system — uniting patient registration, appointments, consultations, prescriptions, billing, laboratory, and administration inside TAQVION HMS.',
     category: 'After Transformation',
     accentTheme: 'after',
     backdropImage: MEDIA_ASSETS.animeAfterBackdrop,
-    defaultVideoUrl: DEFAULT_ANIME_VIDEO_URL,
-    startTimeSeconds: 28,
-    clipLabel: '0:28 – 1:53',
+    defaultVideoUrl: DEFAULT_AFTER_VIDEO_URL,
+    startTimeSeconds: 0,
+    clipLabel: 'Part 2 · 1:18',
     sortOrder: 1,
   },
 ];

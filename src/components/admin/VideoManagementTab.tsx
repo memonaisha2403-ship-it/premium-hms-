@@ -265,7 +265,7 @@ const SlotEditorCard: React.FC<SlotEditorCardProps> = ({
               onClick={() => setVideoUrl(slot.defaultVideoUrl)}
               className="px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 text-xs font-semibold text-[#020B2D] hover:bg-slate-100 disabled:opacity-50 cursor-pointer"
             >
-              Use Anime Film ({slot.clipLabel})
+              Reset Default ({slot.clipLabel})
             </button>
             <button
               type="button"
@@ -321,7 +321,7 @@ export const VideoManagementTab: React.FC<VideoManagementTabProps> = ({
           Before &amp; After Video Showcase
         </h1>
         <p className="mt-1.5 text-sm text-[#536579] max-w-3xl leading-relaxed">
-          Configure external video links for both showcase panels — no video file uploads or Firebase Storage required. Supports YouTube, YouTube Shorts, Vimeo, Loom, Google Drive, Dailymotion, and direct HTTPS MP4/WebM links. Both slots remain empty until you save a link.
+          Configure external video links for both showcase panels — no video file uploads or Firebase Storage required. Both slots play the built-in English Before &amp; After videos by default and can be replaced anytime with YouTube, YouTube Shorts, Vimeo, Loom, Google Drive, Dailymotion, or direct HTTPS MP4/WebM links.
         </p>
       </div>
 

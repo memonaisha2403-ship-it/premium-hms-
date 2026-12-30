@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import { ArrowRight, Film } from 'lucide-react';
 import { useCms } from '../lib/cmsContext';
-import { DEFAULT_ANIME_VIDEO_URL, SHOWCASE_SLOTS } from '../lib/videoUtils';
+import { DEFAULT_AFTER_VIDEO_URL, SHOWCASE_SLOTS } from '../lib/videoUtils';
 import { CinematicVideoPlayer } from './CinematicVideoPlayer';
 
 interface PitchVideoSectionProps {
@@ -26,7 +26,7 @@ export const PitchVideoSection: React.FC<PitchVideoSectionProps> = ({
   compact = false,
   eyebrow = 'Transformation Showcase',
   heading = 'AFTER TAQVION HMS – SIVER HOSPITAL',
-  description = 'Watch the anime-style TAQVION HMS overview connecting reception, doctor EMR, laboratory, pharmacy, IPD, billing, and future AI-assisted workflows.',
+  description = 'One hospital, one connected system — watch how TAQVION HMS unites patient registration, appointments, consultations, prescriptions, billing, laboratory, and administration.',
   onBookDemo,
 }) => {
   const { videoItems } = useCms();
@@ -44,9 +44,9 @@ export const PitchVideoSection: React.FC<PitchVideoSectionProps> = ({
 
   const effectiveHeading = record?.title || heading;
   const effectiveDescription = record?.description || description;
-  const videoUrl = record ? record.videoUrl?.trim() || '' : DEFAULT_ANIME_VIDEO_URL;
+  const videoUrl = record ? record.videoUrl?.trim() || '' : DEFAULT_AFTER_VIDEO_URL;
   const thumbnailUrl = record?.thumbnailUrl?.trim() || '';
-  const clipLabel = videoUrl === DEFAULT_ANIME_VIDEO_URL ? 'Full Film · 1:53' : undefined;
+  const clipLabel = videoUrl === DEFAULT_AFTER_VIDEO_URL ? '1:18' : undefined;
 
   return (
     <section

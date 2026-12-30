@@ -122,7 +122,7 @@ export const DemoPage: React.FC = () => {
         featured
         eyebrow="Transformation Showcase"
         heading="AFTER TAQVION HMS – SIVER HOSPITAL"
-        description="Watch the full TAQVION HMS anime transformation film—or replace it anytime with a YouTube, Shorts, or direct MP4 link in Admin → Video Showcase."
+        description="Watch the English TAQVION HMS promo walkthrough—or replace it anytime with a YouTube, Shorts, or direct MP4 link in Admin → Video Showcase."
         onBookDemo={() =>
           document
             .getElementById('hospitalName')
