@@ -935,7 +935,7 @@ export const AdminPage: React.FC = () => {
         { id: 'announcements', label: 'Announcement Strip', icon: Megaphone },
         { id: 'modules', label: 'HMS Panels (30)', icon: Layers },
         { id: 'before-after', label: 'Before / After', icon: ArrowLeftRight },
-        { id: 'videos', label: 'Video Management', icon: Video },
+        { id: 'videos', label: 'Video Showcase', icon: Video },
         { id: 'media', label: 'Media Library', icon: ImageIcon },
       ],
     },

@@ -115,14 +115,14 @@ export const DemoPage: React.FC = () => {
         </div>
       </section>
 
-      {/* Narrated Pitch Video Walkthrough */}
+      {/* URL-Based Transformation Video Showcase */}
       <PitchVideoSection
         id="demo-pitch-video"
         variant="dark"
         featured
-        eyebrow="Featured Walkthrough"
-        heading="Watch the TAQVION HMS overview before exploring live previews."
-        description="A concise Hindi-narrated pitch with on-screen English labels covering hospital challenges, connected modules, and our future AI-assisted vision."
+        eyebrow="Transformation Showcase"
+        heading="AFTER TAQVION HMS – SIVER HOSPITAL"
+        description="Watch the full TAQVION HMS anime transformation film—or replace it anytime with a YouTube, Shorts, or direct MP4 link in Admin → Video Showcase."
         onBookDemo={() =>
           document
             .getElementById('hospitalName')

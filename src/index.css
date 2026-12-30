@@ -157,3 +157,96 @@ input[type="range"].taqvion-slider::-moz-range-thumb {
   border: 2px solid #12D9FF;
   cursor: pointer;
 }
+
+/* Anime-inspired cinematic video showcase animations (compositor-only) */
+@keyframes taqvion-glow-shift {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@keyframes taqvion-particle-float {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.2;
+  }
+  50% {
+    transform: translate3d(6px, -18px, 0) scale(1.15);
+    opacity: 0.65;
+  }
+  100% {
+    transform: translate3d(0, -34px, 0) scale(0.95);
+    opacity: 0;
+  }
+}
+
+@keyframes taqvion-beam-pulse {
+  0%, 100% {
+    opacity: 0.45;
+    transform: translateX(0);
+  }
+  50% {
+    opacity: 1;
+    transform: translateX(3px);
+  }
+}
+
+@keyframes taqvion-beam-pulse-down {
+  0%, 100% {
+    opacity: 0.45;
+    transform: translateY(0);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(3px);
+  }
+}
+
+.taqvion-anime-border-before {
+  background: linear-gradient(120deg, rgba(56, 189, 248, 0.42), rgba(30, 64, 175, 0.25), rgba(14, 165, 233, 0.55), rgba(56, 189, 248, 0.25));
+  background-size: 260% 260%;
+  animation: taqvion-glow-shift 10s ease infinite;
+}
+
+.taqvion-anime-border-after {
+  background: linear-gradient(120deg, rgba(18, 217, 255, 0.72), rgba(139, 92, 246, 0.68), rgba(59, 130, 246, 0.55), rgba(168, 85, 247, 0.72));
+  background-size: 260% 260%;
+  animation: taqvion-glow-shift 8s ease infinite;
+}
+
+.taqvion-anime-particle {
+  animation: taqvion-particle-float var(--particle-duration, 9s) linear infinite;
+  animation-delay: var(--particle-delay, 0s);
+  will-change: transform, opacity;
+}
+
+.taqvion-beam-arrow-x {
+  animation: taqvion-beam-pulse 2s ease-in-out infinite;
+}
+
+.taqvion-beam-arrow-y {
+  animation: taqvion-beam-pulse-down 2s ease-in-out infinite;
+}
+
+.taqvion-showcase-grid {
+  background-image:
+    linear-gradient(to right, rgba(56, 189, 248, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(139, 92, 246, 0.045) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .taqvion-anime-border-before,
+  .taqvion-anime-border-after,
+  .taqvion-anime-particle,
+  .taqvion-beam-arrow-x,
+  .taqvion-beam-arrow-y {
+    animation: none !important;
+  }
+}

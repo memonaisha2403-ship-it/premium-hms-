@@ -8,11 +8,11 @@ export const MEDIA_ASSETS = {
   afterStation: '/src/assets/images/hospital_after_state_1797674399064.jpg',
   patientMobile: '/src/assets/images/patient_experience_mobile_1797674401360.jpg',
   leadershipCampus: '/src/assets/images/leadership_ambient_campus_1797674401395.jpg',
+  animeBeforeBackdrop: '/src/assets/images/anime_before_backdrop_1798622093108.jpg',
+  animeAfterBackdrop: '/src/assets/images/anime_after_backdrop_1798622094207.jpg',
 } as const;
 
 export const LIVE_HMS_URL = 'https://premium-taqvion-hmss.vercel.app/';
-
-export const PITCH_VIDEO_URL = '/assets/aistudio/TAQVION_HMS_pitch_voiceD_4735e791.mp4';
 
 export type ModuleCategory =
   | 'All'
