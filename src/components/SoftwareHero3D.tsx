@@ -108,6 +108,19 @@ export const SoftwareHero3D: React.FC<SoftwareHero3DProps> = ({
                 <ArrowUpRight className="w-3.5 h-3.5" />
               </a>
               <span aria-hidden="true">·</span>
+              <button
+                type="button"
+                onClick={() =>
+                  document
+                    .getElementById('video-showcase')
+                    ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                }
+                className="inline-flex items-center gap-1 font-semibold text-[#020B2D] hover:text-[#087EA4] transition-colors cursor-pointer"
+              >
+                Watch Before &amp; After Video
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+              <span aria-hidden="true">·</span>
               <span className="font-semibold text-[#102746]">
                 Projects from ₹1,50,000 onwards
               </span>

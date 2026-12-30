@@ -166,7 +166,7 @@ export const VideoShowcaseGallery: React.FC = () => {
       <motion.article
         initial={{ opacity: 0, y: 20 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.2 }}
+        viewport={{ once: true, amount: 'some' }}
         transition={{ duration: 0.5, delay, ease: [0.16, 1, 0.3, 1] }}
         className={`group rounded-2xl p-[1px] flex flex-col transition-transform duration-300 hover:-translate-y-0.5 ${
           isAfter ? 'taqvion-anime-border-after' : 'taqvion-anime-border-before'
@@ -246,7 +246,7 @@ export const VideoShowcaseGallery: React.FC = () => {
   return (
     <section
       id="video-showcase"
-      className="relative overflow-hidden py-20 lg:py-28 bg-gradient-to-b from-[#030612] via-[#070D24] to-[#02040D] text-white border-y border-white/10"
+      className="relative overflow-hidden py-20 lg:py-28 bg-gradient-to-b from-[#030612] via-[#070D24] to-[#02040D] text-white border-y border-white/10 scroll-mt-16"
     >
       {/* Subtle anime-inspired geometric grid */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 taqvion-showcase-grid opacity-70" />

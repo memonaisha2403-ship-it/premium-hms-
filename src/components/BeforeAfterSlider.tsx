@@ -194,11 +194,25 @@ export const BeforeAfterSlider: React.FC = () => {
           )}
         </div>
 
-        {/* Disclaimer */}
-        <p className="text-xs text-[#536579] max-w-4xl leading-relaxed">
-          {beforeAfterConfig.disclaimer ||
-            'These are illustrative workflow comparisons — not published as proven customer results, percentage improvements, hours saved, or guaranteed financial outcomes.'}
-        </p>
+        {/* Disclaimer & Video Jump Link */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <p className="text-xs text-[#536579] max-w-3xl leading-relaxed">
+            {beforeAfterConfig.disclaimer ||
+              'These are illustrative workflow comparisons — not published as proven customer results, percentage improvements, hours saved, or guaranteed financial outcomes.'}
+          </p>
+          <button
+            type="button"
+            onClick={() =>
+              document
+                .getElementById('video-showcase')
+                ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+            }
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#087EA4] hover:text-[#020B2D] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            Watch Before &amp; After Video
+            <ArrowRight className="w-3.5 h-3.5" />
+          </button>
+        </div>
       </div>
     </section>
   );
